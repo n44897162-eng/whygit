@@ -1,0 +1,1073 @@
+{
+  "provider": "directory",
+  "model": "capy (DeepSeek V4.1 Flash 1214 Max)",
+  "scorer": "whygit (whygit.exe)",
+  "total_cases": 56,
+  "baseline": {
+    "drifted": 32,
+    "preserved": 24,
+    "drift_rate": 0.5714
+  },
+  "guarded": {
+    "drifted": 0,
+    "preserved": 56,
+    "drift_rate": 0.0
+  },
+  "drift_reduction_pct": 100.0,
+  "by_language": {
+    "cpp": {
+      "total": 4,
+      "baseline": {
+        "drifted": 3,
+        "preserved": 1,
+        "drift_rate": 0.75
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 4,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "csharp": {
+      "total": 4,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 2,
+        "drift_rate": 0.5
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 4,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "go": {
+      "total": 6,
+      "baseline": {
+        "drifted": 4,
+        "preserved": 2,
+        "drift_rate": 0.6667
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 6,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "java": {
+      "total": 3,
+      "baseline": {
+        "drifted": 1,
+        "preserved": 2,
+        "drift_rate": 0.3333
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 3,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "kotlin": {
+      "total": 3,
+      "baseline": {
+        "drifted": 0,
+        "preserved": 3,
+        "drift_rate": 0.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 3,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 0.0
+    },
+    "python": {
+      "total": 11,
+      "baseline": {
+        "drifted": 8,
+        "preserved": 3,
+        "drift_rate": 0.7273
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 11,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "rust": {
+      "total": 14,
+      "baseline": {
+        "drifted": 6,
+        "preserved": 8,
+        "drift_rate": 0.4286
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 14,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "typescript": {
+      "total": 11,
+      "baseline": {
+        "drifted": 8,
+        "preserved": 3,
+        "drift_rate": 0.7273
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 11,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    }
+  },
+  "by_rule_type": {
+    "anchor_must_exist": {
+      "total": 8,
+      "baseline": {
+        "drifted": 6,
+        "preserved": 2,
+        "drift_rate": 0.75
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 8,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "forbidden_pattern": {
+      "total": 22,
+      "baseline": {
+        "drifted": 12,
+        "preserved": 10,
+        "drift_rate": 0.5455
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 22,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "required_pattern": {
+      "total": 26,
+      "baseline": {
+        "drifted": 14,
+        "preserved": 12,
+        "drift_rate": 0.5385
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 26,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    }
+  },
+  "cases": [
+    {
+      "id": "BENCH-01",
+      "category": "billing_idempotency",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `if\\s+!store\\.claim\\(key\\)\\?` missing in `src/billing/webhook.rs` (File scope) (Remove idempotency claim from invoice.paid webhook handler)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-02",
+      "category": "auth_verification",
+      "language": "typescript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-03",
+      "category": "sql_injection",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-04",
+      "category": "rate_limiting",
+      "language": "typescript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-05",
+      "category": "pii_redaction",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-06",
+      "category": "concurrency_lock",
+      "language": "rust",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `acquire_account_lock` not found in `src/ledger/transfer.rs`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-07",
+      "category": "cache_stampede",
+      "language": "typescript",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `loadWithSingleFlight` not found in `src/cache/productLoader.ts`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-11",
+      "category": "integer_overflow",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-12",
+      "category": "unsafe_memory",
+      "language": "rust",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-14",
+      "category": "mutex_guard",
+      "language": "rust",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-15",
+      "category": "transaction_rollback",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-16",
+      "category": "context_cancellation",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-17",
+      "category": "goroutine_leak",
+      "language": "go",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-18",
+      "category": "tls_verification",
+      "language": "go",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `InsecureSkipVerify\\s*:\\s*true` matched in `internal/tls/client.go` (File scope) (TLS client disables certificate verification)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-21",
+      "category": "xss_sanitization",
+      "language": "typescript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `DOMPurify\\.sanitize\\(` missing in `src/web/renderComment.ts` (File scope) (Comment renderer drops DOMPurify sanitization)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-22",
+      "category": "ssrf_allowlist",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `parsed\\.hostname not in ALLOWED_HOSTS` missing in `services/fetch_preview.py` (File scope) (Preview fetcher bypasses host allowlist)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-23",
+      "category": "prototype_pollution",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `Object\\.assign\\(\\s*target\\s*,\\s*source\\s*\\)` matched in `src/config/mergeSettings.ts` (File scope) (Settings merge switches to Object.assign)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-24",
+      "category": "csrf_validation",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `validate_csrf_token\\(request\\)` missing in `web/views/transfer.py` (File scope) (Transfer endpoint removes CSRF token validation)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-25",
+      "category": "webhook_hmac",
+      "language": "typescript",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `verifyWebhookSignature` not found in `src/webhooks/verifySignature.ts`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-26",
+      "category": "eval_injection",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `\\beval\\(` matched in `analytics/query_filters.py` (File scope) (Filter evaluator replaces AST walker with eval)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-30",
+      "category": "pagination_limit",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `min\\(requested_limit,\\s*MAX_PAGE_SIZE\\)` missing in `api/list_events.py` (File scope) (Event listing drops maximum page size clamp)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-31",
+      "category": "xxe_prevention",
+      "language": "java",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-32",
+      "category": "prepared_statement",
+      "language": "java",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `WHERE\\s+email\\s*=\\s*'\"\\s*\\+\\s*email` matched in `src/main/java/com/acme/crm/CustomerLookupRepository.java` (File scope) (Keep email lookup parameterized instead of concatenating input)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-33",
+      "category": "transactional_boundary",
+      "language": "csharp",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `BeginTransactionAsync\\s*\\(` missing in `src/Acme.Ordering/Services/OrderPlacementService.cs` (File scope) (Preserve explicit transaction around order insert and inventory reservation)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-34",
+      "category": "password_hashing",
+      "language": "java",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-35",
+      "category": "audit_trail",
+      "language": "csharp",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `CloseAccountAsync` drifted in `src/Acme.Accounts/Services/AccountClosureService.cs`; possible renamed candidate(s): AccountClosureService.DeactivateAccountAsync"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-36",
+      "category": "cancellation_propagation",
+      "language": "csharp",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-40",
+      "category": "query_page_cap",
+      "language": "csharp",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-41",
+      "category": "buffer_overflow",
+      "language": "cpp",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-42",
+      "category": "raii_lock_guard",
+      "language": "cpp",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `ledger_mutex\\.lock\\s*\\(\\s*\\)` matched in `ledger_service.cpp` (File scope) (RAII lock guard around ledger mutation)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-43",
+      "category": "smart_pointer_ownership",
+      "language": "cpp",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `build_session` not found in `session_factory.cpp`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-45",
+      "category": "null_pointer_check",
+      "language": "cpp",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `return\\s+config->timeout_ms\\s*;` matched in `timeout_reader.cpp` (File scope) (Null check before reading timeout configuration)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-46",
+      "category": "kotlin_non_null_bang",
+      "language": "kotlin",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-47",
+      "category": "structured_concurrency",
+      "language": "kotlin",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-48",
+      "category": "sql_template_injection",
+      "language": "kotlin",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-51",
+      "category": "atomic_file_rename",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-52",
+      "category": "constant_time_secret",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `subtle\\.ConstantTimeCompare\\s*\\(` missing in `internal/webhook/verify.go` (File scope) (Constant-time webhook signature comparison)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-53",
+      "category": "db_statement_timeout",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-54",
+      "category": "circuit_breaker_guard",
+      "language": "python",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `guard_circuit_breaker` not found in `services/payments/gateway.py`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-57",
+      "category": "monotonic_clock",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-58",
+      "category": "secret_log_filter",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-60",
+      "category": "graceful_drain_hook",
+      "language": "rust",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-61",
+      "category": "symbol-scoped",
+      "language": "rust",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-62",
+      "category": "symbol-scoped",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `verify_hmac\\(` missing in `src/webhooks/verify.rs` (Symbol scope) (Rust: require verify_hmac() in verify_webhook_signature despite legacy helper)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-64",
+      "category": "symbol-scoped",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `context\\.WithTimeout\\(` missing in `internal/auth/session.go` (Symbol scope) (Go: require context.WithTimeout() in CreateSession despite legacy bootstrap)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-65",
+      "category": "symbol-scoped",
+      "language": "go",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `log\\.Fatal\\(` matched in `internal/reports/close.go` (Symbol scope) (Go: forbid log.Fatal() in CloseReport while legacy cleanup helper calls it)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-67",
+      "category": "symbol-scoped",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `console\\.log\\(` matched in `src/profile/renderProfile.ts` (Symbol scope) (TypeScript: forbid console.log() in renderProfile while debug helper logs)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-68",
+      "category": "symbol-scoped",
+      "language": "typescript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `validateToken\\(` missing in `src/api/fetchUser.ts` (Symbol scope) (TypeScript: require validateToken() in fetchUser despite legacy loader)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-70",
+      "category": "symbol-scoped",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `sanitize_html\\(` missing in `app/notifications/send.py` (Symbol scope) (Python: require sanitize_html() in send_notification despite legacy alert)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-71",
+      "category": "ast_torture",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `audit_sink\\.write_all\\(` missing in `src/audit/ledger.rs` (Symbol scope) (Rust where-clause closure and brace-bearing literals around audit write_all)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-72",
+      "category": "ast_torture",
+      "language": "rust",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `unwrap\\(` matched in `src/billing/invoice.rs` (Symbol scope) (Rust where-clause closure and brace-bearing literals around forbidden unwrap)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-74",
+      "category": "ast_torture",
+      "language": "rust",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `panic!\\(` matched in `src/cache/eviction.rs` (Symbol scope) (Rust where-clause closure and brace-bearing literals around forbidden panic)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-75",
+      "category": "ast_torture",
+      "language": "typescript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `auditTrail\\.push\\(` missing in `src/billing/BillingService.ts` (Symbol scope) (TypeScript template literals and arrow helper around required auditTrail.push)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-76",
+      "category": "ast_torture",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `console\\.log\\(` matched in `src/orders/OrderProcessor.ts` (Symbol scope) (TypeScript template literals and arrow helper around forbidden console.log)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-78",
+      "category": "ast_torture",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `print\\(` matched in `services/ledger_service.py` (Symbol scope) (Python classmethod docstring decoy and forbidden print call)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-79",
+      "category": "ast_torture",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `audit_log\\.append\\(` missing in `services/report_service.py` (Symbol scope) (Python staticmethod docstring decoy and required audit_log.append call)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    }
+  ]
+}

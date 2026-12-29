@@ -1,0 +1,75 @@
+{
+  "name": "vscode-whygit",
+  "displayName": "whygit — Intent-Native VCS",
+  "description": "Bring whygit intent drift diagnostics, hover blame, the interactive intent graph, and repository health status into VS Code.",
+  "version": "0.6.0",
+  "publisher": "whygit",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "SCM Providers",
+    "Linters",
+    "Other"
+  ],
+  "keywords": [
+    "whygit",
+    "intent",
+    "version control",
+    "blame",
+    "diagnostics",
+    "invariants"
+  ],
+  "main": "./src/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onCommand:whygit.checkWorkspace",
+    "onCommand:whygit.blameFile",
+    "onCommand:whygit.openGraph",
+    "onCommand:whygit.status"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "whygit.checkWorkspace",
+        "title": "whygit: Check Workspace for Intent Drift"
+      },
+      {
+        "command": "whygit.blameFile",
+        "title": "whygit: Show Intent Blame for Current File"
+      },
+      {
+        "command": "whygit.openGraph",
+        "title": "whygit: Open Interactive Intent Graph"
+      },
+      {
+        "command": "whygit.status",
+        "title": "whygit: Show Repository Intent Status"
+      }
+    ],
+    "configuration": {
+      "title": "whygit",
+      "properties": {
+        "whygit.binaryPath": {
+          "type": "string",
+          "default": "whygit",
+          "description": "Path to the whygit executable. Use an absolute path or a command name resolved on PATH."
+        },
+        "whygit.checkOnSave": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically run whygit check for intent drift whenever a file in the workspace is saved."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "check": "node --check src/extension.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^2.22.0"
+  }
+}

@@ -1,0 +1,39 @@
+id = "INT-0002"
+title = "Use checked arithmetic for settlement totals"
+status = "active"
+created_at = "2026-12-29T10:05:00Z"
+updated_at = "2026-12-29T10:05:00Z"
+author = "ledger-team"
+tags = ["billing", "arithmetic", "safety"]
+why = "Settlement totals and remaining balances must fail closed on overflow instead of wrapping into a negative or unexpectedly small amount."
+context = "Large batch payouts near the i64 boundary exposed that unchecked addition could wrap and bypass the insufficient-funds check."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/payment.rs"
+symbol = "settle_payment"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "Debit total must use checked addition for amount plus fee"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "checked_add"
+
+[[invariants]]
+id = "INV-02"
+description = "Remaining balance must use checked subtraction"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "checked_sub"
+
+[[decisions]]
+chosen = "checked_add and checked_sub with explicit overflow errors"
+rejected = "Wrapping arithmetic with a post-hoc range check"
+rationale = "Overflow is detected at the operation that produces it, so no wrapped value can reach balance comparisons or ledger writes."

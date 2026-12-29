@@ -1,0 +1,30 @@
+id = "INT-0002"
+title = "Stop forwarding as soon as the request context is cancelled"
+status = "active"
+created_at = "2026-12-29T12:00:00Z"
+updated_at = "2026-12-29T12:00:00Z"
+author = "gateway-team"
+tags = ["go", "gateway", "proxy", "cancellation"]
+why = "A request whose client has already disconnected or whose deadline has expired must not consume upstream capacity, and callers need a clear cancellation signal instead of a silent success."
+context = "Load-shedding drills showed that requests from clients that had already timed out were still forwarded upstream, wasting capacity and hiding cancellation from the gateway's error metrics."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "internal/proxy/handler.go"
+symbol = "ForwardRequest"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "ForwardRequest must check ctx.Err() and return before forwarding when the request context is already cancelled or expired."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'ctx\.Err\(\)\s*!=\s*nil'
+
+[[decisions]]
+chosen = "Check ctx.Err() before invoking the reverse proxy and again after it returns, returning the context error to the caller."
+rejected = "Ignore cancellation and let the upstream connection close on its own."
+rationale = "The early check avoids wasted upstream work, and the post-forward check gives callers and metrics a reliable cancellation signal."

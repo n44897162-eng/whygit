@@ -1,0 +1,281 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag (must start with v, for example v0.7.0)"
+        required: false
+        default: "v0.7.0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "release-${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  prepare:
+    name: Resolve release metadata
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - name: Validate tag and derive version
+        id: meta
+        shell: bash
+        env:
+          REQUESTED_TAG: "${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+        run: |
+          set -euo pipefail
+          TAG="${REQUESTED_TAG}"
+          case "$TAG" in
+            v*) ;;
+            *) echo "error: release tag must start with 'v' (got '$TAG')" >&2; exit 1 ;;
+          esac
+          VERSION="${TAG#v}"
+          if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+([-.][0-9A-Za-z.-]+)?$'; then
+            echo "error: release tag '$TAG' is not a valid semantic version" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Releasing whygit $VERSION from tag $TAG"
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-22.04
+          - target: x86_64-apple-darwin
+            os: macos-15
+          - target: aarch64-apple-darwin
+            os: macos-15
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      VARIANT_SUFFIX: ""
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}-default
+
+      - name: Install aarch64 Linux cross compiler
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+          {
+            echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc"
+            echo "CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc"
+            echo "CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++"
+            echo "AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release binary
+        shell: bash
+        run: cargo build --release -p whygit-cli --bin whygit --target ${{ matrix.target }}
+
+      - name: Package Unix archive
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="whygit-${VERSION}-${{ matrix.target }}${VARIANT_SUFFIX}.tar.gz"
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/whygit" dist/whygit
+          chmod +x dist/whygit
+          tar -czf "dist/${ARCHIVE}" -C dist whygit
+          rm dist/whygit
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist && sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256")
+          else
+            (cd dist && shasum -a 256 "${ARCHIVE}" > "${ARCHIVE}.sha256")
+          fi
+          cat "dist/${ARCHIVE}.sha256"
+
+      - name: Package Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $suffix = $env:VARIANT_SUFFIX
+          $archive = "whygit-$($env:VERSION)-${{ matrix.target }}${suffix}.zip"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/whygit.exe" "dist/whygit.exe"
+          Compress-Archive -Path "dist/whygit.exe" -DestinationPath "dist/$archive" -Force
+          Remove-Item "dist/whygit.exe"
+          $hash = (Get-FileHash -Algorithm SHA256 -Path "dist/$archive").Hash.ToLower()
+          $dist = (Resolve-Path dist).Path
+          $checksumPath = Join-Path $dist "$archive.sha256"
+          [System.IO.File]::WriteAllText($checksumPath, "$hash  $archive`n", [System.Text.Encoding]::ASCII)
+          Get-Content $checksumPath
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: whygit-${{ matrix.target }}${{ env.VARIANT_SUFFIX }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  build-tree-sitter:
+    name: Build tree-sitter ${{ matrix.target }}
+    needs: prepare
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-22.04
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-22.04
+          - target: x86_64-apple-darwin
+            os: macos-15
+          - target: aarch64-apple-darwin
+            os: macos-15
+          - target: x86_64-pc-windows-msvc
+            os: windows-latest
+    env:
+      VERSION: ${{ needs.prepare.outputs.version }}
+      VARIANT_SUFFIX: "-tree-sitter"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Cache Cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}-tree-sitter
+
+      - name: Install aarch64 Linux cross compiler
+        if: matrix.target == 'aarch64-unknown-linux-gnu'
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu g++-aarch64-linux-gnu
+          {
+            echo "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc"
+            echo "CC_aarch64_unknown_linux_gnu=aarch64-linux-gnu-gcc"
+            echo "CXX_aarch64_unknown_linux_gnu=aarch64-linux-gnu-g++"
+            echo "AR_aarch64_unknown_linux_gnu=aarch64-linux-gnu-ar"
+          } >> "$GITHUB_ENV"
+
+      - name: Build release binary with tree-sitter AST support
+        shell: bash
+        run: cargo build --release -p whygit-cli --bin whygit --features tree-sitter --target ${{ matrix.target }}
+
+      - name: Package Unix archive
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="whygit-${VERSION}-${{ matrix.target }}${VARIANT_SUFFIX}.tar.gz"
+          mkdir -p dist
+          cp "target/${{ matrix.target }}/release/whygit" dist/whygit
+          chmod +x dist/whygit
+          tar -czf "dist/${ARCHIVE}" -C dist whygit
+          rm dist/whygit
+          if command -v sha256sum >/dev/null 2>&1; then
+            (cd dist && sha256sum "${ARCHIVE}" > "${ARCHIVE}.sha256")
+          else
+            (cd dist && shasum -a 256 "${ARCHIVE}" > "${ARCHIVE}.sha256")
+          fi
+          cat "dist/${ARCHIVE}.sha256"
+
+      - name: Package Windows archive
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $suffix = $env:VARIANT_SUFFIX
+          $archive = "whygit-$($env:VERSION)-${{ matrix.target }}${suffix}.zip"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/whygit.exe" "dist/whygit.exe"
+          Compress-Archive -Path "dist/whygit.exe" -DestinationPath "dist/$archive" -Force
+          Remove-Item "dist/whygit.exe"
+          $hash = (Get-FileHash -Algorithm SHA256 -Path "dist/$archive").Hash.ToLower()
+          $dist = (Resolve-Path dist).Path
+          $checksumPath = Join-Path $dist "$archive.sha256"
+          [System.IO.File]::WriteAllText($checksumPath, "$hash  $archive`n", [System.Text.Encoding]::ASCII)
+          Get-Content $checksumPath
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: whygit-${{ matrix.target }}${{ env.VARIANT_SUFFIX }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  release:
+    name: Publish GitHub Release
+    needs: [prepare, build, build-tree-sitter]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: whygit-*
+          path: dist
+          merge-multiple: true
+
+      - name: Generate and verify SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat dist/*.sha256 | tr -d '\r' | sed '/^[[:space:]]*$/d' | sort -k2 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          (cd dist && sha256sum -c ../SHA256SUMS.txt)
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.prepare.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: "whygit ${{ needs.prepare.outputs.tag }}"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            dist/*.tar.gz
+            dist/*.zip
+            SHA256SUMS.txt

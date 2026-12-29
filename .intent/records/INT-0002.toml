@@ -1,0 +1,28 @@
+id = "INT-0002"
+title = "Keep Rust, TypeScript, and Python extractors registered by default"
+status = "active"
+created_at = "2026-12-29T02:47:01Z"
+updated_at = "2026-12-29T05:23:48Z"
+author = "n44897162-eng"
+tags = ["anchor"]
+why = "Default AnchorRegistry powers CLI blame, MCP lookup, and benchmark verification across all three core languages"
+context = ""
+decisions = []
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "crates/whygit-anchor/src/lib.rs"
+symbol = "AnchorRegistry::default"
+fingerprint = "fnv1a64:014d77dd6496e6d1"
+body_fingerprint = "fnv1a64:3ca3ae0dfe08b46b"
+
+[[invariants]]
+id = "INV-01"
+description = "Default registry registers RustExtractor, TsExtractor, and PyExtractor"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "RustExtractor"
+scope = "file"

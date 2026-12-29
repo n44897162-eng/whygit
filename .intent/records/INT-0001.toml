@@ -1,0 +1,31 @@
+id = "INT-0001"
+title = "Validate every IntentRecord before saving to disk"
+status = "active"
+created_at = "2026-12-29T02:47:01Z"
+updated_at = "2026-12-29T05:23:48Z"
+author = "n44897162-eng"
+tags = [
+    "core",
+    "storage",
+]
+why = "Prevent malformed or unanchored TOML records from entering .intent/records/ during AI refactors"
+context = ""
+decisions = []
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "crates/whygit-core/src/store.rs"
+symbol = "IntentStore::save_record"
+fingerprint = "fnv1a64:efe82f9602bd2595"
+body_fingerprint = "fnv1a64:839813107978701f"
+
+[[invariants]]
+id = "INV-01"
+description = "save_record must invoke record.validate()?"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'record\.validate\(\)\?'
+scope = "file"

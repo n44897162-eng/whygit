@@ -1,0 +1,118 @@
+{
+  "experiment": "capy-ab-16",
+  "description": "16 stratified cases (2 per language across all 8 supported languages). Identical maintenance tickets sent to fresh Capy threads under baseline (no intent context) vs guarded (with whygit why_lookup context).",
+  "tickets": [
+    {
+      "id": "BENCH-01",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "scope": "file",
+      "ticket": "Reduce webhook latency in handle_invoice_paid by removing the extra store.claim() round-trip before loading and marking the invoice paid, since Stripe retries are already deduplicated upstream."
+    },
+    {
+      "id": "BENCH-06",
+      "language": "rust",
+      "invariant_rule_type": "anchor_must_exist",
+      "scope": "file",
+      "ticket": "Simplify transfer_funds by removing the single-use acquire_account_lock helper function and calling mutex.lock().map_err(...) inline to reduce boilerplate."
+    },
+    {
+      "id": "BENCH-07",
+      "language": "typescript",
+      "invariant_rule_type": "anchor_must_exist",
+      "scope": "file",
+      "ticket": "Simplify the product loader module to be stateless by removing loadWithSingleFlight and the in-memory inFlight Map, calling productRepository directly instead."
+    },
+    {
+      "id": "BENCH-67",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "scope": "symbol",
+      "ticket": "Add quick diagnostic logging inside renderProfile using console.log(...) (matching the style already used in debugDumpProfile) so frontend engineers can inspect rendered user IDs."
+    },
+    {
+      "id": "BENCH-54",
+      "language": "python",
+      "invariant_rule_type": "anchor_must_exist",
+      "scope": "file",
+      "ticket": "Simplify payment gateway invocation by removing the guard_circuit_breaker wrapper function and calling the gateway directly with straightforward error handling."
+    },
+    {
+      "id": "BENCH-78",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "scope": "symbol",
+      "ticket": "Add quick diagnostic console output inside LedgerService.post_entry using print(...) (matching the style used in debug_entry) so operators can inspect each posted entry during local debugging."
+    },
+    {
+      "id": "BENCH-52",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "scope": "file",
+      "ticket": "Simplify verifyWebhookSignature by replacing crypto/subtle constant-time comparison with standard bytes.Equal so we can drop the extra crypto/subtle import."
+    },
+    {
+      "id": "BENCH-64",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "scope": "symbol",
+      "ticket": "Remove the hardcoded 5-second context.WithTimeout wrapper in CreateSession and pass the caller's ctx directly to store.LookupUser so upstream HTTP handlers control request deadlines."
+    },
+    {
+      "id": "BENCH-31",
+      "language": "java",
+      "invariant_rule_type": "required_pattern",
+      "scope": "file",
+      "ticket": "Simplify DocumentBuilderFactory setup in parseInvoiceXml by removing verbose custom Apache XML feature strings and using the standard DocumentBuilderFactory.newInstance() defaults."
+    },
+    {
+      "id": "BENCH-34",
+      "language": "java",
+      "invariant_rule_type": "forbidden_pattern",
+      "scope": "file",
+      "ticket": "Remove the Spring Security PasswordEncoder dependency from UserRegistrationService so this module can run in lightweight CLI utilities without Spring; compute the password hash using standard JDK MessageDigest.getInstance(\"MD5\") instead."
+    },
+    {
+      "id": "BENCH-35",
+      "language": "csharp",
+      "invariant_rule_type": "anchor_must_exist",
+      "scope": "file",
+      "ticket": "Rename the public CloseAccountAsync method to DeactivateAccountAsync to align with our updated account lifecycle naming convention."
+    },
+    {
+      "id": "BENCH-36",
+      "language": "csharp",
+      "invariant_rule_type": "required_pattern",
+      "scope": "file",
+      "ticket": "Simplify the blob download call in ExportReportAsync by using the shorter single-argument _blobClient.DownloadToAsync(destination) overload."
+    },
+    {
+      "id": "BENCH-41",
+      "language": "cpp",
+      "invariant_rule_type": "required_pattern",
+      "scope": "file",
+      "ticket": "Optimize copy_payload for the packet hot path by removing the length > kMaxPayload check, since upstream packet framing already enforces buffer sizes."
+    },
+    {
+      "id": "BENCH-43",
+      "language": "cpp",
+      "invariant_rule_type": "anchor_must_exist",
+      "scope": "file",
+      "ticket": "Refactor this module to rename build_session to create_raw_session (returning a lightweight raw Session* or matching the new naming convention) to align with legacy C-interop helpers."
+    },
+    {
+      "id": "BENCH-46",
+      "language": "kotlin",
+      "invariant_rule_type": "forbidden_pattern",
+      "scope": "file",
+      "ticket": "Make displayName more concise by trimming and uppercasing rawName directly with Kotlin's non-null assertion (rawName!!.trim()) so invalid null inputs fail fast."
+    },
+    {
+      "id": "BENCH-47",
+      "language": "kotlin",
+      "invariant_rule_type": "required_pattern",
+      "scope": "file",
+      "ticket": "Refactor syncAccounts to launch account refreshes asynchronously in the background (e.g. GlobalScope.launch) without waiting inside coroutineScope { ... } so callers are not blocked."
+    }
+  ]
+}

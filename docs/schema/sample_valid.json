@@ -1,0 +1,74 @@
+{
+  "id": "INT-0001",
+  "title": "Persist intent records atomically in .intent/records",
+  "status": "active",
+  "created_at": "2026-12-29T10:30:00Z",
+  "updated_at": "2026-12-29T11:05:00Z",
+  "author": "Nnm",
+  "tags": [
+    "storage",
+    "persistence",
+    "intent-records"
+  ],
+  "why": "Intent records must survive crashes and concurrent writes so every architectural decision remains auditable and reproducible.",
+  "context": "The store writes TOML records under .intent/records and validates them against intent.v1.schema.json before updating the index.",
+  "anchors": [
+    {
+      "file": "crates/whygit-core/src/intent/store.rs",
+      "symbol": "IntentStore::save",
+      "kind": "method",
+      "fingerprint": "sha256:9f2c1a7e4b6d8f0a3c5e7b9d1f2a4c6e8b0d2f4a6c8e0b2d4f6a8c0e2b4d6f8a"
+    },
+    {
+      "file": "crates/whygit-core/src/intent/model.rs",
+      "symbol": "IntentRecord",
+      "kind": "struct",
+      "fingerprint": "sha256:1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f809"
+    },
+    {
+      "file": "crates/whygit-core/src/intent/validate.rs",
+      "symbol": "validate_record",
+      "kind": "function",
+      "fingerprint": "sha256:abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-01",
+      "description": "Every anchor file must exist in the repository at validation time.",
+      "severity": "error",
+      "rule": {
+        "type": "anchor_must_exist"
+      }
+    },
+    {
+      "id": "INV-02",
+      "description": "Intent store code must not bypass the atomic write helper with direct File::create calls.",
+      "severity": "error",
+      "rule": {
+        "type": "forbidden_pattern",
+        "pattern": "File::create\\s*\\("
+      }
+    },
+    {
+      "id": "INV-03",
+      "description": "Saving a record must preserve the original why rationale and never rewrite it silently.",
+      "severity": "warning",
+      "rule": {
+        "type": "semantic",
+        "prompt": "When IntentStore::save updates a record, the why field must remain byte-for-byte identical to the stored value unless the caller explicitly supplies a new rationale."
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "chosen": "Store each intent as an individual TOML file under .intent/records/.",
+      "rejected": "Store all intents in a single SQLite database or monolithic JSON file.",
+      "rationale": "Per-record TOML files keep diffs reviewable in Git, avoid binary merge conflicts, and let anchors and invariants evolve alongside code."
+    }
+  ],
+  "supersedes": [],
+  "commits": [
+    "3f9a1c7e5b2d4f6a8c0e2b4d6f8a1c3e5b7d9f0a"
+  ]
+}

@@ -1,0 +1,41 @@
+id = "INT-0003"
+title = "Lock-guarded ring buffer insertion without heap allocation"
+status = "active"
+created_at = "2026-12-29T13:30:00Z"
+updated_at = "2026-12-29T13:30:00Z"
+author = "firmware-team"
+tags = ["cpp", "embedded", "safety", "concurrency"]
+why = "The IMU sampling ISR and the telemetry task share the sample ring, so push_sample must hold the mutex through a scoped std::lock_guard and must never allocate on the heap after boot."
+context = "A missed unlock on an early-return path deadlocked the telemetry task during a vibration test, and a heap allocation inside the sampling path fragmented the 64 KB SRAM pool. The ring now uses a fixed array guarded by std::lock_guard."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/ring_buffer.cpp"
+symbol = "push_sample"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "push_sample must acquire the ring mutex through std::lock_guard so every return path releases it."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "std::lock_guard"
+scope = "symbol"
+
+[[invariants]]
+id = "INV-02"
+description = "push_sample must not allocate heap memory with operator new."
+severity = "error"
+
+[invariants.rule]
+type = "forbidden_pattern"
+pattern = "\\bnew\\s+"
+scope = "symbol"
+
+[[decisions]]
+chosen = "Guard the fixed-size sample ring with std::lock_guard and drop samples when the ring is full."
+rejected = "Call mutex.lock() and mutex.unlock() manually around each branch, or allocate nodes on demand."
+rationale = "Scoped locking makes every early return safe by construction, and a fixed array keeps worst-case insertion time deterministic with no heap fragmentation."

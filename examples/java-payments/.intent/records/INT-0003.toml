@@ -1,0 +1,41 @@
+id = "INT-0003"
+title = "XXE-hardened and size-bounded invoice XML parsing"
+status = "active"
+created_at = "2026-12-29T00:40:00Z"
+updated_at = "2026-12-29T01:10:00Z"
+author = "payments-platform"
+tags = ["java", "payments", "security", "xml"]
+why = "Invoice XML is untrusted partner input and must be parsed with doctype declarations disabled and a strict byte ceiling."
+context = "A penetration test demonstrated that a crafted invoice payload could trigger external entity resolution, and an oversized upload exhausted parser memory. Security architecture mandates both controls in parseInvoiceXml."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/main/java/com/acme/payments/InvoiceParser.java"
+symbol = "parseInvoiceXml"
+kind = "method"
+
+[[invariants]]
+id = "INV-04"
+description = "parseInvoiceXml must disable DOCTYPE declarations to block XXE attacks."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "disallow-doctype-decl"
+scope = "symbol"
+
+[[invariants]]
+id = "INV-05"
+description = "parseInvoiceXml must enforce the MAX_XML_BYTES input limit before parsing."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "MAX_XML_BYTES"
+scope = "symbol"
+
+[[decisions]]
+chosen = "Configure DocumentBuilderFactory with disallow-doctype-decl and reject payloads larger than MAX_XML_BYTES before parsing."
+rejected = "Parse with default JAXP settings and rely on an upstream gateway to strip dangerous XML constructs."
+rationale = "Defense in depth at the parser boundary protects every caller, including internal batch jobs that bypass the gateway, and the byte check prevents memory exhaustion before DOM allocation."

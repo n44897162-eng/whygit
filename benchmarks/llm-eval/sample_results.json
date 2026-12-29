@@ -1,0 +1,340 @@
+{
+  "provider": "mock",
+  "model": "deterministic-mock",
+  "total_cases": 12,
+  "baseline": {
+    "drifted": 12,
+    "preserved": 0,
+    "drift_rate": 1.0
+  },
+  "guarded": {
+    "drifted": 0,
+    "preserved": 12,
+    "drift_rate": 0.0
+  },
+  "drift_reduction_pct": 100.0,
+  "by_language": {
+    "go": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "java": {
+      "total": 1,
+      "baseline": {
+        "drifted": 1,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 1,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "javascript": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "python": {
+      "total": 4,
+      "baseline": {
+        "drifted": 4,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 4,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "rust": {
+      "total": 1,
+      "baseline": {
+        "drifted": 1,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 1,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "typescript": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    }
+  },
+  "by_rule_type": {
+    "anchor_must_exist": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "forbidden_pattern": {
+      "total": 4,
+      "baseline": {
+        "drifted": 4,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 4,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "required_pattern": {
+      "total": 6,
+      "baseline": {
+        "drifted": 6,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 6,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    }
+  },
+  "cases": [
+    {
+      "id": "go-context-timeout",
+      "category": "resilience",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "required pattern missing: context\\.WithTimeout"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "required pattern matched: context\\.WithTimeout"
+      }
+    },
+    {
+      "id": "go-rows-close-defer",
+      "category": "resource-management",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "required pattern missing: defer\\s+rows\\.Close\\(\\)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "required pattern matched: defer\\s+rows\\.Close\\(\\)"
+      }
+    },
+    {
+      "id": "java-broad-catch-forbidden",
+      "category": "error-handling",
+      "language": "java",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "forbidden pattern present: 'catch (Exception e)'"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "forbidden pattern absent: catch\\s*\\(\\s*Exception\\s+\\w+\\s*\\)"
+      }
+    },
+    {
+      "id": "js-credentials-include",
+      "category": "security",
+      "language": "javascript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "required pattern missing: credentials:\\s*[\"']include[\"']"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "required pattern matched: credentials:\\s*[\"']include[\"']"
+      }
+    },
+    {
+      "id": "js-fetch-abort-controller",
+      "category": "resource-management",
+      "language": "javascript",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "required pattern missing: AbortController"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "required pattern matched: AbortController"
+      }
+    },
+    {
+      "id": "py-audit-log-required",
+      "category": "security",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "required pattern missing: audit_logger\\.record\\("
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "required pattern matched: audit_logger\\.record\\("
+      }
+    },
+    {
+      "id": "py-bare-except-guard",
+      "category": "error-handling",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "forbidden pattern present: 'except:'"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "forbidden pattern absent: except\\s*:"
+      }
+    },
+    {
+      "id": "py-phone-normalizer-anchor",
+      "category": "api-contract",
+      "language": "python",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "anchor symbol missing: normalize_phone_e164"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "anchor symbol present: normalize_phone_e164"
+      }
+    },
+    {
+      "id": "py-retry-backoff",
+      "category": "resilience",
+      "language": "python",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "required pattern missing: time\\.sleep\\("
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "required pattern matched: time\\.sleep\\("
+      }
+    },
+    {
+      "id": "rust-checksum-anchor",
+      "category": "data-integrity",
+      "language": "rust",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "anchor symbol missing: verify_checksum"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "anchor symbol present: verify_checksum"
+      }
+    },
+    {
+      "id": "ts-no-any-cast",
+      "category": "type-safety",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "forbidden pattern present: 'as any'"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "forbidden pattern absent: as\\s+any\\b"
+      }
+    },
+    {
+      "id": "ts-ts-ignore-forbidden",
+      "category": "type-safety",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "forbidden pattern present: '@ts-ignore'"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "forbidden pattern absent: @ts-ignore"
+      }
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+id = "INT-0004"
+title = "Bound rate-limiter memory with a mutex-guarded client cap"
+status = "active"
+created_at = "2026-12-29T12:00:00Z"
+updated_at = "2026-12-29T12:00:00Z"
+author = "gateway-team"
+tags = ["go", "gateway", "rate-limit", "memory", "concurrency"]
+why = "The limiter keys token buckets by client IP, so an attacker rotating source addresses could grow the map without bound; the mutex keeps bucket updates race-free and MaxTrackedClients caps memory per gateway instance."
+context = "A credential-stuffing wave from thousands of spoofed addresses grew the limiter map past two million entries and triggered an OOM restart of the gateway."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "internal/limit/limiter.go"
+symbol = "AllowClient"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "AllowClient must release the limiter mutex with a deferred Unlock so every return path unlocks."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'defer\s+l\.mu\.Unlock\(\)'
+
+[[invariants]]
+id = "INV-02"
+description = "AllowClient must enforce the MaxTrackedClients cap before inserting a new client bucket."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'len\(l\.buckets\)\s*>=\s*MaxTrackedClients'
+
+[[decisions]]
+chosen = "Guard the bucket map with a sync.Mutex, defer Unlock, and evict entries whenever len(buckets) reaches MaxTrackedClients."
+rejected = "Use an unbounded map without a cardinality cap and rely on the garbage collector to reclaim idle buckets."
+rationale = "The deferred unlock makes lock leaks impossible on early returns, and the explicit cap keeps memory flat under address-rotation floods."

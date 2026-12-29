@@ -1,0 +1,25 @@
+[package]
+name = "whygit-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "whygit"
+path = "src/main.rs"
+
+[features]
+default = []
+tree-sitter = ["whygit-anchor/tree-sitter"]
+
+[dependencies]
+clap.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+whygit-anchor.workspace = true
+whygit-check.workspace = true
+whygit-core.workspace = true
+whygit-git.workspace = true
+whygit-mcp.workspace = true

@@ -1,0 +1,29 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/whygit-core",
+    "crates/whygit-git",
+    "crates/whygit-anchor",
+    "crates/whygit-check",
+    "crates/whygit-mcp",
+    "crates/whygit-cli",
+]
+
+[workspace.package]
+version = "0.7.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/n44897162-eng/whygit"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+regex = "1"
+thiserror = "2"
+clap = { version = "4", features = ["derive"] }
+whygit-core = { path = "crates/whygit-core" }
+whygit-git = { path = "crates/whygit-git" }
+whygit-anchor = { path = "crates/whygit-anchor" }
+whygit-check = { path = "crates/whygit-check" }
+whygit-mcp = { path = "crates/whygit-mcp" }

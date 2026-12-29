@@ -1,0 +1,30 @@
+id = "INT-0003"
+title = "Verify HS256 bearer tokens in constant time"
+status = "active"
+created_at = "2026-12-29T12:00:00Z"
+updated_at = "2026-12-29T12:00:00Z"
+author = "gateway-team"
+tags = ["go", "gateway", "auth", "jwt", "security"]
+why = "Bearer tokens are the only credential at the edge, so signature comparison must be constant time and the unsecured none algorithm must never be accepted; otherwise a forged token grants full access."
+context = "A penetration test showed that a naive string comparison leaked signature timing, and a legacy service accepted alg=none tokens during a migration window."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "internal/auth/jwt.go"
+symbol = "VerifyBearerToken"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "VerifyBearerToken must compare the computed and presented signatures with hmac.Equal."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'hmac\.Equal\('
+
+[[decisions]]
+chosen = "Allow only the HS256 algorithm, reject none explicitly, and compare the decoded MAC with hmac.Equal."
+rejected = "Accept any algorithm advertised in the token header and compare signatures with bytes.Equal."
+rationale = "An algorithm allowlist closes the none and algorithm-confusion paths, and hmac.Equal removes timing side channels from signature checks."

@@ -1,0 +1,39 @@
+id = "INT-0003"
+title = "Verify gateway webhook signatures and freshness"
+status = "active"
+created_at = "2026-12-29T10:10:00Z"
+updated_at = "2026-12-29T10:10:00Z"
+author = "ledger-team"
+tags = ["webhooks", "security", "hmac"]
+why = "Gateway callbacks can settle payments, so every request must prove possession of the shared secret and arrive inside a short replay window."
+context = "A replayed settlement callback was observed during a gateway retry storm; timestamp validation now rejects stale deliveries before JSON parsing."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/webhook.ts"
+symbol = "handleGatewayWebhook"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "Webhook handler must verify the HMAC signature before accepting an event"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "verifyHmacSignature"
+
+[[invariants]]
+id = "INV-02"
+description = "Webhook handler must enforce the timestamp replay window"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "MAX_TIMESTAMP_SKEW_SECONDS"
+
+[[decisions]]
+chosen = "HMAC-SHA256 over timestamp plus raw body with a five-minute skew window"
+rejected = "HMAC over the parsed JSON body with no timestamp check"
+rationale = "Signing the raw bytes avoids serialization differences, and the timestamp bound limits replay of captured requests."

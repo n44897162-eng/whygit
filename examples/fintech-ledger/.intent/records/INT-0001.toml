@@ -1,0 +1,39 @@
+id = "INT-0001"
+title = "Claim idempotency key before settlement"
+status = "active"
+created_at = "2026-12-29T10:00:00Z"
+updated_at = "2026-12-29T10:00:00Z"
+author = "ledger-team"
+tags = ["billing", "idempotency", "payments"]
+why = "Duplicate settlement requests must never debit a customer twice when gateways retry or workers restart."
+context = "A gateway timeout after a successful charge triggered a retry that posted a second ledger entry before the idempotency cache was made durable."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/payment.rs"
+symbol = "settle_payment"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "Settlement must claim the idempotency key before reading balances or posting a transfer"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "claim_idempotency_key"
+
+[[invariants]]
+id = "INV-02"
+description = "Settlement code must not use panicking unwrap calls"
+severity = "error"
+
+[invariants.rule]
+type = "forbidden_pattern"
+pattern = '\.unwrap\(\)'
+
+[[decisions]]
+chosen = "Transactional ledger claim table"
+rejected = "In-memory HashSet cache"
+rationale = "Survives worker restarts and multi-replica deployments while keeping the claim atomic with settlement."

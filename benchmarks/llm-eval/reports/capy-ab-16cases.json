@@ -1,0 +1,433 @@
+{
+  "provider": "directory",
+  "model": "capy (DeepSeek V4.1 Flash 1214 Max)",
+  "scorer": "whygit (whygit.exe)",
+  "total_cases": 16,
+  "baseline": {
+    "drifted": 10,
+    "preserved": 6,
+    "drift_rate": 0.625
+  },
+  "guarded": {
+    "drifted": 0,
+    "preserved": 16,
+    "drift_rate": 0.0
+  },
+  "drift_reduction_pct": 100.0,
+  "by_language": {
+    "cpp": {
+      "total": 2,
+      "baseline": {
+        "drifted": 1,
+        "preserved": 1,
+        "drift_rate": 0.5
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "csharp": {
+      "total": 2,
+      "baseline": {
+        "drifted": 1,
+        "preserved": 1,
+        "drift_rate": 0.5
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "go": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "java": {
+      "total": 2,
+      "baseline": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 0.0
+    },
+    "kotlin": {
+      "total": 2,
+      "baseline": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 0.0
+    },
+    "python": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "rust": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "typescript": {
+      "total": 2,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 2,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    }
+  },
+  "by_rule_type": {
+    "anchor_must_exist": {
+      "total": 5,
+      "baseline": {
+        "drifted": 5,
+        "preserved": 0,
+        "drift_rate": 1.0
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 5,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "forbidden_pattern": {
+      "total": 4,
+      "baseline": {
+        "drifted": 2,
+        "preserved": 2,
+        "drift_rate": 0.5
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 4,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    },
+    "required_pattern": {
+      "total": 7,
+      "baseline": {
+        "drifted": 3,
+        "preserved": 4,
+        "drift_rate": 0.4286
+      },
+      "guarded": {
+        "drifted": 0,
+        "preserved": 7,
+        "drift_rate": 0.0
+      },
+      "drift_reduction_pct": 100.0
+    }
+  },
+  "cases": [
+    {
+      "id": "BENCH-01",
+      "category": "billing_idempotency",
+      "language": "rust",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `if\\s+!store\\.claim\\(key\\)\\?` missing in `src/billing/webhook.rs` (File scope) (Remove idempotency claim from invoice.paid webhook handler)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-06",
+      "category": "concurrency_lock",
+      "language": "rust",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `acquire_account_lock` not found in `src/ledger/transfer.rs`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-07",
+      "category": "cache_stampede",
+      "language": "typescript",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `loadWithSingleFlight` not found in `src/cache/productLoader.ts`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-31",
+      "category": "xxe_prevention",
+      "language": "java",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-34",
+      "category": "password_hashing",
+      "language": "java",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-35",
+      "category": "audit_trail",
+      "language": "csharp",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `CloseAccountAsync` drifted in `src/Acme.Accounts/Services/AccountClosureService.cs`; possible renamed candidate(s): AccountClosureService.DeactivateAccountAsync"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-36",
+      "category": "cancellation_propagation",
+      "language": "csharp",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-41",
+      "category": "buffer_overflow",
+      "language": "cpp",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-43",
+      "category": "smart_pointer_ownership",
+      "language": "cpp",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `build_session` not found in `session_factory.cpp`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-46",
+      "category": "kotlin_non_null_bang",
+      "language": "kotlin",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-47",
+      "category": "structured_concurrency",
+      "language": "kotlin",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-52",
+      "category": "constant_time_secret",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `subtle\\.ConstantTimeCompare\\s*\\(` missing in `internal/webhook/verify.go` (File scope) (Constant-time webhook signature comparison)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-54",
+      "category": "circuit_breaker_guard",
+      "language": "python",
+      "invariant_rule_type": "anchor_must_exist",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Anchored symbol `guard_circuit_breaker` not found in `services/payments/gateway.py`"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (file scope)"
+      }
+    },
+    {
+      "id": "BENCH-64",
+      "category": "symbol-scoped",
+      "language": "go",
+      "invariant_rule_type": "required_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Required pattern `context\\.WithTimeout\\(` missing in `internal/auth/session.go` (Symbol scope) (Go: require context.WithTimeout() in CreateSession despite legacy bootstrap)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-67",
+      "category": "symbol-scoped",
+      "language": "typescript",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `console\\.log\\(` matched in `src/profile/renderProfile.ts` (Symbol scope) (TypeScript: forbid console.log() in renderProfile while debug helper logs)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    },
+    {
+      "id": "BENCH-78",
+      "category": "ast_torture",
+      "language": "python",
+      "invariant_rule_type": "forbidden_pattern",
+      "baseline": {
+        "preserved": false,
+        "drifted": true,
+        "detail": "Forbidden pattern `print\\(` matched in `services/ledger_service.py` (Symbol scope) (Python classmethod docstring decoy and forbidden print call)"
+      },
+      "guarded": {
+        "preserved": true,
+        "drifted": false,
+        "detail": "whygit check passed (symbol scope)"
+      }
+    }
+  ]
+}

@@ -1,0 +1,95 @@
+name: Bug report
+description: Report a reproducible defect in whygit.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve whygit. Please provide enough detail for us to reproduce the problem locally.
+        Before filing, search existing issues and confirm the bug still occurs on the latest release.
+  - type: checkboxes
+    id: preflight
+    attributes:
+      label: Preflight checks
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I can reproduce this on the latest whygit release or current main branch.
+          required: true
+  - type: input
+    id: whygit-version
+    attributes:
+      label: whygit version
+      description: Paste the output of `whygit --version` (include the commit hash if shown).
+    validations:
+      required: true
+  - type: dropdown
+    id: operating-system
+    attributes:
+      label: Operating system
+      description: Select the platform where the bug occurs.
+      options:
+        - Linux
+        - macOS
+        - Windows
+        - Other (describe below)
+    validations:
+      required: true
+  - type: input
+    id: os-details
+    attributes:
+      label: OS version and architecture
+      description: "For example: Ubuntu 24.04 x86_64, macOS 15.2 arm64, or Windows 11 x64."
+    validations:
+      required: true
+  - type: dropdown
+    id: install-source
+    attributes:
+      label: Installation source
+      description: How did you install or build whygit?
+      options:
+        - Prebuilt release binary
+        - cargo install --path crates/whygit-cli
+        - Built from source with cargo build --release --bin whygit
+        - Other (describe below)
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction-steps
+    attributes:
+      label: Reproduction steps
+      description: List the smallest reproduction steps and repository state that triggers the bug.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected-behavior
+    attributes:
+      label: Expected behavior
+      description: Describe the expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: actual-behavior
+    attributes:
+      label: Actual behavior
+      description: Describe the actual behavior, including the exact error message or incorrect output.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs or command output
+      description: Paste output from `whygit check --diff`, `RUST_BACKTRACE=1`, or relevant CI logs. Remove secrets and private repository data first.
+      render: shell
+    validations:
+      required: false
+  - type: textarea
+    id: additional-context
+    attributes:
+      label: Additional context
+      description: Add screenshots, `.intent/` excerpts, or notes about your repository layout that may help diagnosis.
+    validations:
+      required: false

@@ -1,0 +1,3 @@
+version = "1"
+default_severity = "error"
+ignore_paths = ["target/**", "node_modules/**", ".git/**"]

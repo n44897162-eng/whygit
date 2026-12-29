@@ -1,0 +1,39 @@
+id = "INT-0004"
+title = "Keep reconciliation queries parameterized and PII masked"
+status = "active"
+created_at = "2026-12-29T10:15:00Z"
+updated_at = "2026-12-29T10:15:00Z"
+author = "ledger-team"
+tags = ["reconciliation", "sql", "privacy"]
+why = "Daily reconciliation reads customer records, so queries must bind the ledger date as a parameter and logs must never expose raw email addresses or account identifiers."
+context = "A reporting script built SQL with an f-string and logged full account rows; this intent keeps the production reconciliation path parameterized and masked."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/reconcile.py"
+symbol = "reconcile_daily_ledger"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "Reconciliation must not build SQL with an f-string passed to execute"
+severity = "error"
+
+[invariants.rule]
+type = "forbidden_pattern"
+pattern = "execute\\(\\s*f[\"']"
+
+[[invariants]]
+id = "INV-02"
+description = "Reconciliation must issue a parameterized SELECT through cursor.execute"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'cursor\.execute\("SELECT'
+
+[[decisions]]
+chosen = "Bound SQL parameters with masked logging helpers"
+rejected = "String-formatted SQL with raw account rows in logs"
+rationale = "Bound parameters prevent SQL injection, and masking helpers keep customer PII out of operational logs."

@@ -1,0 +1,31 @@
+id = "INT-0004"
+title = "Masked immutable audit trail for transfers"
+status = "active"
+created_at = "2026-12-29T00:45:00Z"
+updated_at = "2026-12-29T01:15:00Z"
+author = "payments-platform"
+tags = ["java", "payments", "audit", "privacy"]
+why = "Transfer audit records must preserve forensic value without exposing raw account numbers or customer email addresses."
+context = "Privacy review flagged unmasked account identifiers in operational logs. The compliance team requires every transfer audit entry to pass through maskSensitive and remain immutable after creation."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/main/java/com/acme/payments/AuditLogger.java"
+symbol = "recordTransferAudit"
+kind = "method"
+
+[[invariants]]
+id = "INV-06"
+description = "recordTransferAudit must mask sensitive account and email values through maskSensitive."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "maskSensitive"
+scope = "symbol"
+
+[[decisions]]
+chosen = "Mask source account, target account, and customer email with maskSensitive before constructing an immutable AuditEntry."
+rejected = "Store raw identifiers in the audit entry and redact them only when rendering reports."
+rationale = "Masking at write time prevents sensitive values from ever entering the in-memory audit store, while immutable entries stop later mutation from weakening the compliance record."

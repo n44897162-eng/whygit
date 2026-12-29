@@ -1,0 +1,81 @@
+{
+  "id": "INT-0042",
+  "title": "Evaluate symbol-scoped invariants against AST body fingerprints",
+  "status": "active",
+  "created_at": "2026-12-18T09:15:00Z",
+  "updated_at": "2026-12-29T04:40:00Z",
+  "author": "Nnm",
+  "tags": [
+    "protocol",
+    "v1.1",
+    "fingerprints",
+    "ast",
+    "invariants"
+  ],
+  "why": "File-scoped pattern checks cannot tell whether a forbidden construct lives inside the anchored symbol or in unrelated code, and whole-file fingerprints force noisy re-reviews after harmless edits elsewhere in the file.",
+  "context": "whygit v0.7.0 adds body_fingerprint and symbol-scoped invariants. The default backend and the optional tree-sitter feature must produce identical fingerprints and scope decisions so records remain portable across builds.",
+  "anchors": [
+    {
+      "file": "crates/whygit-core/src/fingerprint.rs",
+      "symbol": "compute_body_fingerprint",
+      "kind": "function",
+      "fingerprint": "fnv1a64:efe82f9602bd2595",
+      "body_fingerprint": "fnv1a64:839813107978701f"
+    },
+    {
+      "file": "crates/whygit-core/src/invariant.rs",
+      "symbol": "evaluate_rule",
+      "kind": "function",
+      "fingerprint": "fnv1a64:5c1d7a9e4b2f8031",
+      "body_fingerprint": "fnv1a64:9a6e2c4d8f107b55"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV-01",
+      "description": "The fingerprint module must not call into the network or filesystem while hashing a symbol body.",
+      "severity": "error",
+      "rule": {
+        "type": "forbidden_pattern",
+        "pattern": "\\b(std::fs|std::net|reqwest|tokio::net)::",
+        "scope": "symbol"
+      }
+    },
+    {
+      "id": "INV-02",
+      "description": "Symbol-scoped evaluation must return a structured outcome rather than panicking on missing AST nodes.",
+      "severity": "error",
+      "rule": {
+        "type": "required_pattern",
+        "pattern": "ScopeOutcome::(Matched|Skipped|Unsupported)",
+        "scope": "symbol"
+      }
+    },
+    {
+      "id": "INV-03",
+      "description": "Every anchored symbol must still resolve in the repository.",
+      "severity": "warning",
+      "rule": {
+        "type": "anchor_must_exist"
+      }
+    }
+  ],
+  "decisions": [
+    {
+      "chosen": "Use FNV-1a 64-bit hashes prefixed with fnv1a64: for both fingerprint and body_fingerprint.",
+      "rejected": "Use SHA-256 for body fingerprints and keep FNV-1a only for symbol fingerprints.",
+      "rationale": "A single deterministic hash family keeps the record format small, avoids a cryptographic dependency in the default build, and makes the tree-sitter and default backends agree on the exact digest input."
+    },
+    {
+      "chosen": "Default omitted scope to file so existing v1 invariants keep their original meaning.",
+      "rejected": "Require an explicit scope on every invariant and migrate v1 records in place.",
+      "rationale": "A default preserves byte-for-byte compatibility with v1 records and lets v1.1 readers consume them without a migration pass."
+    }
+  ],
+  "supersedes": [
+    "INT-0017"
+  ],
+  "commits": [
+    "4f2c9a1d7e6b8035c1a2d4e6f8091b3c5d7e9f01"
+  ]
+}

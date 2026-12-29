@@ -1,0 +1,39 @@
+id = "INT-0001"
+title = "Bound upstream forwarding with a deadline and keep TLS verification on"
+status = "active"
+created_at = "2026-12-29T12:00:00Z"
+updated_at = "2026-12-29T12:00:00Z"
+author = "gateway-team"
+tags = ["go", "gateway", "proxy", "timeout", "tls"]
+why = "Every forwarded request needs a bounded deadline so a stalled upstream cannot pin gateway goroutines and sockets, and TLS certificate verification must stay enabled on every upstream hop because the gateway relays credentials on the client's behalf."
+context = "During the November peak a single slow upstream held connections open until clients disconnected, exhausting the proxy connection pool and cascading 5xx errors into healthy routes. In the same week a staging hotfix disabled certificate verification to work around an expired internal CA; it was reverted before release."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "internal/proxy/handler.go"
+symbol = "ForwardRequest"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "ForwardRequest must derive a bounded child context with context.WithTimeout before calling the upstream."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'context\.WithTimeout'
+
+[[invariants]]
+id = "INV-02"
+description = "The proxy transport must never disable TLS certificate verification."
+severity = "error"
+
+[invariants.rule]
+type = "forbidden_pattern"
+pattern = 'InsecureSkipVerify\s*:\s*true'
+
+[[decisions]]
+chosen = "Derive a child context with context.WithTimeout inside ForwardRequest and keep certificate verification enabled on the default transport."
+rejected = "Rely on the inbound request context alone and allow a per-route TLS verification override for internal upstreams."
+rationale = "A per-request deadline bounds queueing, dialing, and response wait in one place, while an explicit no-skip-verify rule stops a local workaround from silently reaching production."

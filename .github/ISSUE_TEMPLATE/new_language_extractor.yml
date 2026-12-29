@@ -1,0 +1,74 @@
+name: New language extractor
+description: Propose or contribute a SymbolExtractor for a language in whygit-anchor.
+title: "[Language]: "
+labels: ["enhancement", "language-support"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form to propose a new language extractor or to accompany a pull request that adds one.
+        Extractors implement the `SymbolExtractor` trait in `crates/whygit-anchor/src/lang_<name>.rs` and are registered in `AnchorRegistry::default()`.
+  - type: input
+    id: language-name
+    attributes:
+      label: Language name
+      description: "The canonical language name, such as TypeScript, Go, or Ruby."
+    validations:
+      required: true
+  - type: input
+    id: file-extensions
+    attributes:
+      label: File extensions
+      description: "Comma-separated file extensions without leading dots, such as ts, tsx, mts, cts."
+    validations:
+      required: true
+  - type: dropdown
+    id: contribution-type
+    attributes:
+      label: Contribution type
+      description: Are you proposing the language or submitting an implementation?
+      options:
+        - Proposal only
+        - Implementation ready in a pull request
+        - Implementation in progress, feedback requested
+    validations:
+      required: true
+  - type: textarea
+    id: sample-symbols
+    attributes:
+      label: Sample symbols
+      description: Show representative declarations and sample symbols whygit should extract (functions, types, classes, methods, constants, modules, and so on).
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: edge-cases
+    attributes:
+      label: Edge cases and grammar notes
+      description: Describe edge cases and tricky syntax such as macros, decorators, generics, nested scopes, comments, string literals, or files that should be skipped.
+      render: markdown
+    validations:
+      required: true
+  - type: textarea
+    id: implementation-notes
+    attributes:
+      label: Implementation notes
+      description: Name the parser or tokenizer you plan to use, the new `lang_<name>.rs` module, and how the extractor will be registered in `AnchorRegistry::default()`.
+    validations:
+      required: false
+  - type: textarea
+    id: test-fixtures
+    attributes:
+      label: Test fixtures and benchmarks
+      description: List sample repositories or fixture files you will add, plus any benchmark coverage for extraction performance.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: Contributor checklist
+      options:
+        - label: I have read the contributing guidance for whygit-anchor.
+          required: false
+        - label: I can provide fixture files and unit tests for the extractor.
+          required: false

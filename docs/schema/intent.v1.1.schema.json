@@ -1,0 +1,334 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:whygit:schema:intent:v1.1",
+  "title": "whygit Intent Record v1.1",
+  "description": "Backward-compatible v1.1 schema for whygit intent records. Adds optional SymbolAnchor.body_fingerprint and optional scope on forbidden_pattern and required_pattern rules while accepting every v1 record.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "status",
+    "created_at",
+    "updated_at",
+    "author",
+    "why",
+    "anchors",
+    "invariants",
+    "decisions",
+    "supersedes",
+    "commits"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^INT-[0-9]{4,}$",
+      "description": "Stable intent identifier, for example INT-0042."
+    },
+    "title": {
+      "type": "string",
+      "description": "Short human-readable title."
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "superseded",
+        "deprecated",
+        "draft"
+      ],
+      "description": "Lifecycle status."
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-]00:00)$",
+      "description": "RFC 3339 timestamp in UTC."
+    },
+    "updated_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-]00:00)$",
+      "description": "RFC 3339 timestamp in UTC."
+    },
+    "author": {
+      "type": "string",
+      "description": "Record author."
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": [],
+      "description": "Free-form tags; omitted values default to an empty array."
+    },
+    "why": {
+      "type": "string",
+      "description": "Motivation for the intent."
+    },
+    "context": {
+      "type": "string",
+      "default": "",
+      "description": "Additional context; omitted values default to an empty string."
+    },
+    "anchors": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SymbolAnchor"
+      },
+      "description": "Code locations governed by the intent."
+    },
+    "invariants": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Invariant"
+      },
+      "description": "Rules checked by whygit."
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Decision"
+      },
+      "description": "Chosen and rejected alternatives."
+    },
+    "supersedes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^INT-[0-9]{4,}$"
+      },
+      "description": "Intent IDs superseded by this record; forms directed edges for whygit lint."
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Commit identifiers associated with the intent."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "SymbolAnchor": {
+      "title": "SymbolAnchor",
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "pattern": "^(?!/)(?![A-Za-z]:)(?!.*\\\\)(?!.*(?:^|/)\\.\\.?(?:/|$))(?!.*//)[^/]+(?:/[^/]+)*$",
+          "description": "Repo-relative POSIX path using forward slashes; no backslash, drive prefix, absolute prefix, empty segment, or dot segment."
+        },
+        "symbol": {
+          "type": "string",
+          "description": "Symbol name within file."
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "function",
+            "method",
+            "struct",
+            "enum",
+            "trait",
+            "impl",
+            "interface",
+            "class",
+            "type_alias",
+            "const",
+            "module"
+          ],
+          "description": "Optional symbol kind."
+        },
+        "fingerprint": {
+          "type": "string",
+          "description": "Symbol fingerprint, canonically fnv1a64:<16 lowercase hex digits>."
+        },
+        "body_fingerprint": {
+          "type": "string",
+          "description": "v1.1 optional body-only fingerprint, canonically fnv1a64:<16 lowercase hex digits>; verified by whygit check --check-body.",
+          "examples": [
+            "fnv1a64:839813107978701f"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Invariant": {
+      "title": "Invariant",
+      "type": "object",
+      "required": [
+        "id",
+        "description",
+        "severity",
+        "rule"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^INV-[0-9]{2,}$",
+          "description": "Invariant identifier, for example INV-01."
+        },
+        "description": {
+          "type": "string",
+          "description": "Human-readable invariant description."
+        },
+        "severity": {
+          "type": "string",
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "description": "Diagnostic severity."
+        },
+        "rule": {
+          "$ref": "#/$defs/InvariantRule"
+        }
+      },
+      "additionalProperties": false
+    },
+    "InvariantRule": {
+      "title": "InvariantRule",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/AnchorMustExistRule"
+        },
+        {
+          "$ref": "#/$defs/ForbiddenPatternRule"
+        },
+        {
+          "$ref": "#/$defs/RequiredPatternRule"
+        },
+        {
+          "$ref": "#/$defs/RequireReviewOnTouchRule"
+        },
+        {
+          "$ref": "#/$defs/SemanticRule"
+        }
+      ]
+    },
+    "AnchorMustExistRule": {
+      "title": "AnchorMustExistRule",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "anchor_must_exist"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ForbiddenPatternRule": {
+      "title": "ForbiddenPatternRule",
+      "type": "object",
+      "required": [
+        "type",
+        "pattern"
+      ],
+      "properties": {
+        "type": {
+          "const": "forbidden_pattern"
+        },
+        "pattern": {
+          "type": "string",
+          "description": "Regular expression that must not match in the selected scope."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "file",
+            "symbol"
+          ],
+          "default": "file",
+          "description": "v1.1 evaluation scope; omitted values default to file."
+        }
+      },
+      "additionalProperties": false
+    },
+    "RequiredPatternRule": {
+      "title": "RequiredPatternRule",
+      "type": "object",
+      "required": [
+        "type",
+        "pattern"
+      ],
+      "properties": {
+        "type": {
+          "const": "required_pattern"
+        },
+        "pattern": {
+          "type": "string",
+          "description": "Regular expression that must match in the selected scope."
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "file",
+            "symbol"
+          ],
+          "default": "file",
+          "description": "v1.1 evaluation scope; omitted values default to file."
+        }
+      },
+      "additionalProperties": false
+    },
+    "RequireReviewOnTouchRule": {
+      "title": "RequireReviewOnTouchRule",
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "const": "require_review_on_touch"
+        }
+      },
+      "additionalProperties": false
+    },
+    "SemanticRule": {
+      "title": "SemanticRule",
+      "type": "object",
+      "required": [
+        "type",
+        "prompt"
+      ],
+      "properties": {
+        "type": {
+          "const": "semantic"
+        },
+        "prompt": {
+          "type": "string",
+          "description": "Prompt evaluated by a semantic reviewer."
+        }
+      },
+      "additionalProperties": false
+    },
+    "Decision": {
+      "title": "Decision",
+      "type": "object",
+      "required": [
+        "chosen",
+        "rejected",
+        "rationale"
+      ],
+      "properties": {
+        "chosen": {
+          "type": "string"
+        },
+        "rejected": {
+          "type": "string"
+        },
+        "rationale": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

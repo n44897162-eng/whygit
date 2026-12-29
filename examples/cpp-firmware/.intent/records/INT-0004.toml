@@ -1,0 +1,41 @@
+id = "INT-0004"
+title = "Heartbeat-gated watchdog refresh on a monotonic deadline"
+status = "active"
+created_at = "2026-12-29T13:30:00Z"
+updated_at = "2026-12-29T13:30:00Z"
+author = "firmware-team"
+tags = ["cpp", "embedded", "safety", "watchdog"]
+why = "The hardware watchdog must only be refreshed when the control loop reports a healthy heartbeat and the monotonic deadline kWatchdogPeriodMs has elapsed, so a stuck or racing loop cannot keep the device alive."
+context = "A control task that spun without producing fresh actuator output still refreshed the watchdog every cycle, masking a stalled sensor fusion pipeline until the motor controller faulted. The refresh path now requires heartbeat_ok and enforces the kWatchdogPeriodMs deadline."
+supersedes = []
+commits = []
+
+[[anchors]]
+file = "src/watchdog.cpp"
+symbol = "feed_watchdog"
+kind = "function"
+
+[[invariants]]
+id = "INV-01"
+description = "feed_watchdog must check the heartbeat_ok signal before refreshing the watchdog timer."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "heartbeat_ok"
+scope = "symbol"
+
+[[invariants]]
+id = "INV-02"
+description = "feed_watchdog must enforce the kWatchdogPeriodMs monotonic deadline before resetting the timer."
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "kWatchdogPeriodMs"
+scope = "symbol"
+
+[[decisions]]
+chosen = "Refresh the watchdog only when heartbeat_ok is true and the wrap-safe elapsed time meets kWatchdogPeriodMs, latching a fault after repeated missed heartbeats."
+rejected = "Refresh the watchdog unconditionally on every scheduler tick and let the hardware timeout catch stalls."
+rationale = "Gating the refresh on both liveness and elapsed time prevents a livelocked task from resetting the timer, while the fault latch preserves the first failure for post-mortem diagnostics."
