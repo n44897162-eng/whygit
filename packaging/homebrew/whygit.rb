@@ -1,5 +1,5 @@
 class Whygit < Formula
-  desc "Explain why code changed with 8-language git history analysis"
+  desc "Intent-Native Version Control System — guard engineering intent against AI drift"
   homepage "https://github.com/n44897162-eng/whygit"
   version "0.7.0"
   license "MIT"
@@ -7,19 +7,20 @@ class Whygit < Formula
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/n44897162-eng/whygit/releases/download/v0.7.0/whygit-0.7.0-aarch64-apple-darwin.tar.gz"
-      sha256 "2e899f3c156241b5d3647e28e9c104b316dfa24dbf96d2527ecec06f7cdd9271"
+      sha256 "ba150c927812681e24bc0b82a6ebf9056b7fa6c561dc21bdf312e12c0b4e76b6"
     else
       url "https://github.com/n44897162-eng/whygit/releases/download/v0.7.0/whygit-0.7.0-x86_64-apple-darwin.tar.gz"
-      sha256 "8d8af0cb06a7f30c6f61262269f2b45e7627a5e718dd0a647587d51e759d55ad"
+      sha256 "ff3894c92755dddbb725d7f9431ef145824415824d51ceaf582108cd64ac8528"
     end
   end
 
   on_linux do
-    if Hardware::CPU.intel?
-      url "https://github.com/n44897162-eng/whygit/releases/download/v0.7.0/whygit-0.7.0-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "50bcef947fb76d60eaf31859c5a7fcf982427acae137dc0e4dc55f8d80fdbec3"
+    if Hardware::CPU.arm?
+      url "https://github.com/n44897162-eng/whygit/releases/download/v0.7.0/whygit-0.7.0-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "022662d935c69fa12b26e965130896551b54a00664454bd72fdb85d88c8e3f85"
     else
-      odie "whygit provides Linux binaries for x86_64 only"
+      url "https://github.com/n44897162-eng/whygit/releases/download/v0.7.0/whygit-0.7.0-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "157729c285801dd0c28c47fba2d3d1d950ac73df7817008d3b448df46d567a77"
     end
   end
 

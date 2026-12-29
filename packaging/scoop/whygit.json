@@ -1,12 +1,12 @@
 {
   "version": "0.7.0",
-  "description": "Explain why code changed with 8-language git history analysis",
+  "description": "Intent-Native Version Control System — guard engineering intent against AI drift",
   "homepage": "https://github.com/n44897162-eng/whygit",
   "license": "MIT",
   "architecture": {
     "64bit": {
       "url": "https://github.com/n44897162-eng/whygit/releases/download/v0.7.0/whygit-0.7.0-x86_64-pc-windows-msvc.zip",
-      "hash": "b8f187665399379f013a6792e0f86d91c598636adb4218cabc205c397a512618"
+      "hash": "dbd353468d8ee5be33bc5726cfc5a41280152e1312bc7e09ce85df4047f548c4"
     }
   },
   "bin": "whygit.exe",
