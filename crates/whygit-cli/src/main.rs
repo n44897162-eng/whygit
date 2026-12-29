@@ -581,13 +581,47 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
                 vec![]
             };
 
+            const NOISE_SUBJECTS: &[&str] = &[
+                "typo",
+                "grammar",
+                "spelling",
+                "docs:",
+                "docs(",
+                "chore: release",
+                "bump version",
+                "changelog",
+                "readme",
+                "formatting",
+            ];
+            let is_doc_only = |f: &str| {
+                let lower = f.to_ascii_lowercase();
+                lower.starts_with(".intent/")
+                    || lower.ends_with(".md")
+                    || lower.ends_with(".txt")
+                    || lower.ends_with(".rst")
+                    || lower.ends_with(".adoc")
+            };
+
             let mut candidates = Vec::new();
-            for c in commits {
+            for mut c in commits {
                 if existing_commits.iter().any(|s| s == &c.sha) {
+                    continue;
+                }
+                let code_files: Vec<String> = c
+                    .files
+                    .into_iter()
+                    .filter(|f| !is_doc_only(f))
+                    .collect();
+                if code_files.is_empty() {
+                    continue;
+                }
+                let subj_lower = c.subject.to_ascii_lowercase();
+                if NOISE_SUBJECTS.iter().any(|n| subj_lower.contains(n)) {
                     continue;
                 }
                 let combined = format!("{} {}", c.subject, c.body).to_ascii_lowercase();
                 if SIGNALS.iter().any(|kw| combined.contains(kw)) {
+                    c.files = code_files;
                     candidates.push(c);
                 }
             }
