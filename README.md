@@ -12,6 +12,8 @@ AI coding agents refactor code 10x faster than humans — and silently delete ha
 
 `whygit` is a **local-first, Git-native Intent Version Control System** (single static Rust binary, zero external database). It stores structured TOML records in `.intent/`, anchors them to code **symbols** instead of brittle line numbers, enforces them in pre-commit hooks & GitHub PR SARIF checks, and serves them to AI coding agents over **MCP (`whygit mcp`)** before they edit a line.
 
+![whygit terminal demo: bootstrap from ripgrep history, symbol-scoped guard, AI drift detection, and rename auto-healing](docs/assets/whygit-demo.gif)
+
 ---
 
 ## Why not just ADRs, `AGENTS.md`, or code comments?

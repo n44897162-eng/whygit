@@ -12,6 +12,8 @@ AI 编程助手把重构速度提升了 10 倍，但也同样快地制造**意�
 
 `whygit` 是用 Rust 编写的**本地优先、Git 原生工程意图版本控制系统**（单二进制、零外部数据库）。它将结构化 TOML 意图记录存放在 `.intent/` 中，锚定到**代码符号**而非脆弱的行号，在提交钩子与 GitHub PR SARIF 检查中自动拦截违约改动，并通过原生 **MCP Server（`whygit mcp`）** 让 AI 助手在改代码前先查清楚「为什么这么写」。
 
+![whygit 终端演示：从 ripgrep 历史自动挖掘意图、符号级守卫、拦截 AI 漂移与重命名自动重锚定](docs/assets/whygit-demo.gif)
+
 ---
 
 ## 为什么不用 ADR、AGENTS.md 或代码注释？
