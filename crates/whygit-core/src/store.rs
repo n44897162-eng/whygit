@@ -85,7 +85,10 @@ impl IntentStore {
             path: path.clone(),
             source: e,
         })?;
-        toml::from_str(&text).map_err(|e| CoreError::TomlDeserialize { path, source: e })
+        toml::from_str(&text).map_err(|e| CoreError::TomlDeserialize {
+            path,
+            source: Box::new(e),
+        })
     }
 
     /// Compute the next monotonic intent ID (e.g. `INT-0001`, `INT-0002`).
@@ -128,7 +131,10 @@ impl IntentStore {
             path: path.clone(),
             source: e,
         })?;
-        toml::from_str(&text).map_err(|e| CoreError::TomlDeserialize { path, source: e })
+        toml::from_str(&text).map_err(|e| CoreError::TomlDeserialize {
+            path,
+            source: Box::new(e),
+        })
     }
 
     /// Load all intent records sorted deterministically by ID.
@@ -161,7 +167,10 @@ impl IntentStore {
                 source: e,
             })?;
             let record: IntentRecord =
-                toml::from_str(&text).map_err(|e| CoreError::TomlDeserialize { path, source: e })?;
+                toml::from_str(&text).map_err(|e| CoreError::TomlDeserialize {
+                    path,
+                    source: Box::new(e),
+                })?;
             records.push(record);
         }
 
@@ -211,7 +220,11 @@ impl IntentStore {
     }
 
     /// Mark `old_id` as `superseded` and link it from `new_id.supersedes` (rejecting self-loops & cycles).
-    pub fn supersede_record(&self, old_id: &str, new_id: &str) -> Result<(IntentRecord, IntentRecord)> {
+    pub fn supersede_record(
+        &self,
+        old_id: &str,
+        new_id: &str,
+    ) -> Result<(IntentRecord, IntentRecord)> {
         if old_id == new_id {
             return Err(CoreError::ValidationError {
                 id: new_id.to_string(),
@@ -223,13 +236,19 @@ impl IntentStore {
         if old_rec.status != crate::model::IntentStatus::Active {
             return Err(CoreError::ValidationError {
                 id: old_rec.id,
-                reason: format!("only `active` records can be superseded (found `{}`)", old_rec.status),
+                reason: format!(
+                    "only `active` records can be superseded (found `{}`)",
+                    old_rec.status
+                ),
             });
         }
         if new_rec.status != crate::model::IntentStatus::Active {
             return Err(CoreError::ValidationError {
                 id: new_rec.id,
-                reason: format!("successor `{new_id}` must be `active` (found `{}`)", new_rec.status),
+                reason: format!(
+                    "successor `{new_id}` must be `active` (found `{}`)",
+                    new_rec.status
+                ),
             });
         }
         if old_rec.supersedes.iter().any(|s| s == new_id) {

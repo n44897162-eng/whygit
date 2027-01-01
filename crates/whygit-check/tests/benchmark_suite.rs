@@ -62,7 +62,11 @@ fn full_80_case_intent_drift_benchmark_matches_ground_truth() {
         all_cases.append(&mut parsed);
     }
 
-    assert_eq!(all_cases.len(), 80, "expected 80 benchmark cases across 8 languages");
+    assert_eq!(
+        all_cases.len(),
+        80,
+        "expected 80 benchmark cases across 8 languages"
+    );
 
     let mut seen_ids = HashSet::new();
     let mut langs = HashSet::new();

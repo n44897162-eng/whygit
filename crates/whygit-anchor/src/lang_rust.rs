@@ -50,7 +50,8 @@ impl SymbolExtractor for RustExtractor {
                         _ => (kind, raw_name.clone()),
                     };
 
-                    let signature = normalize_signature(&collect_raw_header(&lines, i, header_end_idx));
+                    let signature =
+                        normalize_signature(&collect_raw_header(&lines, i, header_end_idx));
 
                     symbols.push(Symbol {
                         name: final_name,
@@ -75,9 +76,84 @@ impl SymbolExtractor for RustExtractor {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum ScanState {
+    Normal,
+    BlockComment(usize),
+    RegularString,
+    RawString { hashes: usize },
+}
+
+fn is_ident_char(c: char) -> bool {
+    c.is_ascii_alphanumeric() || c == '_'
+}
+
+/// Detect the start of a Rust raw string literal (`r"..."`, `r#+"..."#+`,
+/// `br"..."`, `br#+"..."#+`, `cr"..."`, `cr#+"..."#+`) at `chars[idx]`.
+/// Returns `Some((consumed_chars, hash_count))` when matched.
+fn detect_raw_string_start(chars: &[char], idx: usize) -> Option<(usize, usize)> {
+    if idx > 0 && is_ident_char(chars[idx - 1]) {
+        return None;
+    }
+
+    let prefix_len = if chars[idx] == 'r' {
+        1
+    } else if matches!(chars[idx], 'b' | 'c') && chars.get(idx + 1) == Some(&'r') {
+        2
+    } else {
+        return None;
+    };
+
+    let mut j = idx + prefix_len;
+    let mut hashes = 0usize;
+    while chars.get(j) == Some(&'#') {
+        hashes += 1;
+        j += 1;
+    }
+
+    if chars.get(j) == Some(&'"') {
+        Some((j + 1 - idx, hashes))
+    } else {
+        None
+    }
+}
+
+/// Detect a Rust char literal starting at `chars[idx] == '\''` (distinguishing
+/// `'{'`, `'\''`, `'\x7b'`, `'\u{7b}'` from lifetimes like `'a`).
+fn detect_char_literal_len(chars: &[char], idx: usize) -> Option<usize> {
+    let next = chars.get(idx + 1).copied()?;
+    if next == '\\' {
+        let esc = chars.get(idx + 2).copied()?;
+        if esc == 'x' && chars.get(idx + 5) == Some(&'\'') {
+            return Some(6);
+        }
+        if esc == 'u' && chars.get(idx + 3) == Some(&'{') {
+            let mut j = idx + 4;
+            while j < chars.len() {
+                if chars[j] == '}' && chars.get(j + 1) == Some(&'\'') {
+                    return Some(j + 2 - idx);
+                }
+                if !chars[j].is_ascii_hexdigit() && chars[j] != '_' {
+                    break;
+                }
+                j += 1;
+            }
+            return None;
+        }
+        if chars.get(idx + 3) == Some(&'\'') {
+            return Some(4);
+        }
+        return None;
+    }
+    if next != '\'' && chars.get(idx + 2) == Some(&'\'') {
+        return Some(3);
+    }
+    None
+}
+
 fn strip_comments_and_strings(lines: &[&str]) -> Vec<String> {
     let mut out = Vec::with_capacity(lines.len());
-    let mut in_block_comment = 0usize;
+    let mut state = ScanState::Normal;
 
     for line in lines {
         let chars: Vec<char> = line.chars().collect();
@@ -87,61 +163,79 @@ fn strip_comments_and_strings(lines: &[&str]) -> Vec<String> {
             let c = chars[idx];
             let next = chars.get(idx + 1).copied();
 
-            if in_block_comment > 0 {
-                if c == '/' && next == Some('*') {
-                    in_block_comment += 1;
-                    idx += 2;
-                    continue;
+            match state {
+                ScanState::BlockComment(depth) => {
+                    if c == '/' && next == Some('*') {
+                        state = ScanState::BlockComment(depth + 1);
+                        idx += 2;
+                    } else if c == '*' && next == Some('/') {
+                        state = if depth == 1 {
+                            ScanState::Normal
+                        } else {
+                            ScanState::BlockComment(depth - 1)
+                        };
+                        idx += 2;
+                    } else {
+                        idx += 1;
+                    }
                 }
-                if c == '*' && next == Some('/') {
-                    in_block_comment -= 1;
-                    idx += 2;
-                    continue;
+                ScanState::RegularString => {
+                    if c == '\\' {
+                        // Within-line escape (e.g. `\"`, `\\`); a trailing `\` at EOL
+                        // escapes the newline in Rust so the next line's first char is not escaped.
+                        idx += if idx + 1 < chars.len() { 2 } else { 1 };
+                    } else if c == '"' {
+                        buf.push('"');
+                        state = ScanState::Normal;
+                        idx += 1;
+                    } else {
+                        idx += 1;
+                    }
                 }
-                idx += 1;
-                continue;
-            }
-
-            if c == '/' && next == Some('/') {
-                break;
-            }
-            if c == '/' && next == Some('*') {
-                in_block_comment += 1;
-                idx += 2;
-                continue;
-            }
-            if c == '"' {
-                buf.push('"');
-                idx += 1;
-                while idx < chars.len() {
-                    if chars[idx] == '\\' {
+                ScanState::RawString { hashes } => {
+                    if c == '"'
+                        && idx + hashes < chars.len()
+                        && (1..=hashes).all(|k| chars[idx + k] == '#')
+                    {
+                        buf.push('"');
+                        state = ScanState::Normal;
+                        idx += 1 + hashes;
+                    } else {
+                        idx += 1;
+                    }
+                }
+                ScanState::Normal => {
+                    if c == '/' && next == Some('/') {
+                        break;
+                    }
+                    if c == '/' && next == Some('*') {
+                        state = ScanState::BlockComment(1);
                         idx += 2;
                         continue;
                     }
-                    if chars[idx] == '"' {
+                    if let Some((consumed, hashes)) = detect_raw_string_start(&chars, idx) {
                         buf.push('"');
-                        idx += 1;
-                        break;
+                        state = ScanState::RawString { hashes };
+                        idx += consumed;
+                        continue;
                     }
+                    if c == '"' {
+                        buf.push('"');
+                        state = ScanState::RegularString;
+                        idx += 1;
+                        continue;
+                    }
+                    if c == '\''
+                        && let Some(len) = detect_char_literal_len(&chars, idx)
+                    {
+                        buf.push_str("' '");
+                        idx += len;
+                        continue;
+                    }
+                    buf.push(c);
                     idx += 1;
                 }
-                continue;
             }
-            // Char literal like `'{'` or `'\''` (distinguish from lifetime `'a`)
-            if c == '\'' {
-                if next == Some('\\') && chars.get(idx + 3) == Some(&'\'') {
-                    buf.push_str("' '");
-                    idx += 4;
-                    continue;
-                }
-                if chars.get(idx + 2) == Some(&'\'') {
-                    buf.push_str("' '");
-                    idx += 3;
-                    continue;
-                }
-            }
-            buf.push(c);
-            idx += 1;
         }
         out.push(buf);
     }
@@ -266,11 +360,20 @@ fn parse_rust_decl(header: &str) -> Option<(SymbolKind, String, bool)> {
 
     // Strip leading qualifiers on functions/traits/impls
     loop {
-        if let Some(r) = rest.strip_prefix("async").filter(|r| r.starts_with(char::is_whitespace)) {
+        if let Some(r) = rest
+            .strip_prefix("async")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("unsafe").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("unsafe")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("const").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("const")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             // Distinguish `const fn` vs `const FOO: ...`
             if r.trim_start().starts_with("fn")
                 && r.trim_start()
@@ -281,35 +384,62 @@ fn parse_rust_decl(header: &str) -> Option<(SymbolKind, String, bool)> {
             } else {
                 break;
             }
-        } else if let Some(r) = rest.strip_prefix("default").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("default")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
         } else {
             break;
         }
     }
 
-    if let Some(r) = rest.strip_prefix("fn").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("fn")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Function, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("struct").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("struct")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Struct, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("enum").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("enum")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Enum, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("trait").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("trait")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Trait, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("type").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("type")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::TypeAlias, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("const").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("const")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Const, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("mod").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("mod")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Module, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("impl").filter(|r| r.starts_with(char::is_whitespace) || r.starts_with('<')) {
+    if let Some(r) = rest
+        .strip_prefix("impl")
+        .filter(|r| r.starts_with(char::is_whitespace) || r.starts_with('<'))
+    {
         let head = r.split('{').next().unwrap_or(r);
         let head = head.split(" where ").next().unwrap_or(head);
         let no_gen = strip_generics(head);
@@ -318,7 +448,11 @@ fn parse_rust_decl(header: &str) -> Option<(SymbolKind, String, bool)> {
         } else {
             &no_gen
         };
-        let clean = target_part.trim().rsplit("::").next().unwrap_or(target_part.trim());
+        let clean = target_part
+            .trim()
+            .rsplit("::")
+            .next()
+            .unwrap_or(target_part.trim());
         return first_ident(clean).map(|n| (SymbolKind::Impl, n, false));
     }
 
@@ -375,7 +509,8 @@ pub trait Guard {
 }
 "#;
         let syms = RustExtractor.extract(src);
-        let names: Vec<(&str, SymbolKind)> = syms.iter().map(|s| (s.name.as_str(), s.kind)).collect();
+        let names: Vec<(&str, SymbolKind)> =
+            syms.iter().map(|s| (s.name.as_str(), s.kind)).collect();
         assert!(names.contains(&("sub", SymbolKind::Module)));
         assert!(names.contains(&("MAX_SIZE", SymbolKind::Const)));
         assert!(names.contains(&("RecordId", SymbolKind::TypeAlias)));
@@ -402,9 +537,18 @@ impl IntentStore {
 }
 "#;
         let syms = RustExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "IntentStore" && s.kind == SymbolKind::Impl));
-        assert!(syms.iter().any(|s| s.name == "IntentStore::new" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "IntentStore::save" && s.kind == SymbolKind::Method && !s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "IntentStore" && s.kind == SymbolKind::Impl)
+        );
+        assert!(
+            syms.iter().any(|s| s.name == "IntentStore::new"
+                && s.kind == SymbolKind::Method
+                && s.is_public)
+        );
+        assert!(syms.iter().any(|s| s.name == "IntentStore::save"
+            && s.kind == SymbolKind::Method
+            && !s.is_public));
     }
 
     #[test]
@@ -417,8 +561,14 @@ impl<T: Clone> Display for Wrapper<T> {
 }
 "#;
         let syms = RustExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "Wrapper" && s.kind == SymbolKind::Impl));
-        assert!(syms.iter().any(|s| s.name == "Wrapper::fmt" && s.kind == SymbolKind::Method));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Wrapper" && s.kind == SymbolKind::Impl)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Wrapper::fmt" && s.kind == SymbolKind::Method)
+        );
     }
 
     #[test]
@@ -447,6 +597,100 @@ pub fn after_fn() {}
     #[test]
     fn handles_empty_and_comment_only_files() {
         assert!(RustExtractor.extract("").is_empty());
-        assert!(RustExtractor.extract("// just a comment\n/* block */\n").is_empty());
+        assert!(
+            RustExtractor
+                .extract("// just a comment\n/* block */\n")
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn ignores_multiline_raw_strings_with_fake_fns_and_unbalanced_braces() {
+        let src = concat!(
+            "pub struct Scanner;\n",
+            "\n",
+            "impl Scanner {\n",
+            "    pub fn template(&self) -> &'static str {\n",
+            "        let plain = r\"unbalanced {{{ fn fake_plain() {\";\n",
+            "        let hashed = r#\"\n",
+            "            pub fn fake_inside_raw_hash() {\n",
+            "                }}}} {{{{\n",
+            "                let s = \"nested quotes \\\" and } }\";\n",
+            "            }\n",
+            "        \"#;\n",
+            "        let double_hash = r##\"\n",
+            "            \"# not closed yet!\n",
+            "            pub struct FakeStruct { x: i32 }\n",
+            "            }}} fn fake_double_hash() {\n",
+            "        \"##;\n",
+            "        let bytes = br#\"\n",
+            "            fn fake_byte_raw() { }}}\n",
+            "        \"#;\n",
+            "        let cstr = cr##\"\n",
+            "            \"# still inside c-raw\n",
+            "            pub fn fake_c_raw() { {{{\n",
+            "        \"##;\n",
+            "        let _ = (plain, hashed, double_hash, bytes, cstr);\n",
+            "        \"ok\"\n",
+            "    }\n",
+            "\n",
+            "    pub fn after_templates(&self) -> bool {\n",
+            "        true\n",
+            "    }\n",
+            "}\n",
+            "\n",
+            "pub fn trailing_free_fn() {}\n",
+        );
+
+        let syms = RustExtractor.extract(src);
+        let names: Vec<(&str, SymbolKind)> =
+            syms.iter().map(|s| (s.name.as_str(), s.kind)).collect();
+        assert_eq!(
+            names,
+            vec![
+                ("Scanner", SymbolKind::Struct),
+                ("Scanner", SymbolKind::Impl),
+                ("Scanner::template", SymbolKind::Method),
+                ("Scanner::after_templates", SymbolKind::Method),
+                ("trailing_free_fn", SymbolKind::Function),
+            ]
+        );
+        assert_eq!(syms[2].start_line, 4);
+        assert_eq!(syms[2].end_line, 26);
+        assert_eq!(syms[3].start_line, 28);
+        assert_eq!(syms[3].end_line, 30);
+        assert_eq!(syms[4].start_line, 33);
+        assert_eq!(syms[4].end_line, 33);
+    }
+
+    #[test]
+    fn ignores_multiline_regular_strings_and_preserves_raw_identifiers() {
+        let src = concat!(
+            "pub fn with_multiline_regular() -> &'static str {\n",
+            "    let a = \"first line { \\\"still open\\\"\n",
+            "pub fn fake_in_regular() {\n",
+            "    }}}}\n",
+            "last line\";\n",
+            "    let b = \"line continuation \\\n",
+            "\";\n",
+            "    let c = '\\u{7b}';\n",
+            "    let r#type = 42;\n",
+            "    let _ = (a, b, c, r#type);\n",
+            "    \"done\"\n",
+            "}\n",
+            "\n",
+            "pub fn real_following_fn() -> i32 {\n",
+            "    1\n",
+            "}\n",
+        );
+
+        let syms = RustExtractor.extract(src);
+        assert_eq!(syms.len(), 2);
+        assert_eq!(syms[0].name, "with_multiline_regular");
+        assert_eq!(syms[0].start_line, 1);
+        assert_eq!(syms[0].end_line, 12);
+        assert_eq!(syms[1].name, "real_following_fn");
+        assert_eq!(syms[1].start_line, 14);
+        assert_eq!(syms[1].end_line, 16);
     }
 }

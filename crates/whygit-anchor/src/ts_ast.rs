@@ -284,7 +284,8 @@ fn walk_ts(
             return;
         }
         "method_definition" => {
-            if let (Some(owner), Some(name_node)) = (class_owner, node.child_by_field_name("name")) {
+            if let (Some(owner), Some(name_node)) = (class_owner, node.child_by_field_name("name"))
+            {
                 let raw_name = node_text(name_node, source).trim().to_string();
                 let txt = node_text(node, source);
                 let is_pub = !txt.starts_with("private ")
@@ -419,8 +420,14 @@ impl Vault {
 }
 "####;
         let syms = TreeSitterRustExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "Vault" && s.kind == SymbolKind::Struct));
-        assert!(syms.iter().any(|s| s.name == "Vault::store" && s.kind == SymbolKind::Method));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Vault" && s.kind == SymbolKind::Struct)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Vault::store" && s.kind == SymbolKind::Method)
+        );
         assert!(
             !syms.iter().any(|s| s.name == "fake_inside_raw_string"),
             "Tree-sitter AST must never extract fake symbols inside raw string literals"
@@ -431,14 +438,34 @@ impl Vault {
     fn tree_sitter_ts_and_py_extract_cleanly() {
         let ts = "export class Api {\n  async fetchUser(id: string) { return id; }\n}\nexport const helper = (x: number) => x + 1;\n";
         let ts_syms = TreeSitterTsExtractor.extract(ts);
-        assert!(ts_syms.iter().any(|s| s.name == "Api" && s.kind == SymbolKind::Class));
-        assert!(ts_syms.iter().any(|s| s.name == "Api.fetchUser" && s.kind == SymbolKind::Method));
-        assert!(ts_syms.iter().any(|s| s.name == "helper" && s.kind == SymbolKind::Function));
+        assert!(
+            ts_syms
+                .iter()
+                .any(|s| s.name == "Api" && s.kind == SymbolKind::Class)
+        );
+        assert!(
+            ts_syms
+                .iter()
+                .any(|s| s.name == "Api.fetchUser" && s.kind == SymbolKind::Method)
+        );
+        assert!(
+            ts_syms
+                .iter()
+                .any(|s| s.name == "helper" && s.kind == SymbolKind::Function)
+        );
 
         let py = "class Repo:\n    def load(self, x):\n        '''\n        def fake(): pass\n        '''\n        return x\n";
         let py_syms = TreeSitterPyExtractor.extract(py);
-        assert!(py_syms.iter().any(|s| s.name == "Repo" && s.kind == SymbolKind::Class));
-        assert!(py_syms.iter().any(|s| s.name == "Repo.load" && s.kind == SymbolKind::Method));
+        assert!(
+            py_syms
+                .iter()
+                .any(|s| s.name == "Repo" && s.kind == SymbolKind::Class)
+        );
+        assert!(
+            py_syms
+                .iter()
+                .any(|s| s.name == "Repo.load" && s.kind == SymbolKind::Method)
+        );
         assert!(!py_syms.iter().any(|s| s.name == "fake"));
     }
 }

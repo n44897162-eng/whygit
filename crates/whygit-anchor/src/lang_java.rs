@@ -26,7 +26,11 @@ impl SymbolExtractor for JavaExtractor {
             }
 
             let trimmed = cleaned[i].trim();
-            if !trimmed.is_empty() && !trimmed.starts_with('@') && !trimmed.starts_with("package ") && !trimmed.starts_with("import ") {
+            if !trimmed.is_empty()
+                && !trimmed.starts_with('@')
+                && !trimmed.starts_with("package ")
+                && !trimmed.starts_with("import ")
+            {
                 let (header, header_end, has_brace) = collect_header(&cleaned, i);
                 let h = header.trim();
 
@@ -159,7 +163,6 @@ fn normalize_sig(raw: &str) -> String {
         .next()
         .unwrap_or(raw)
         .trim_end_matches(';')
-        .trim()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -229,7 +232,17 @@ fn parse_java_type(header: &str) -> Option<(SymbolKind, String, bool)> {
 }
 
 fn parse_java_method(header: &str) -> Option<(String, bool)> {
-    const KEYWORDS: &[&str] = &["if", "for", "while", "switch", "catch", "return", "throw", "new", "synchronized"];
+    const KEYWORDS: &[&str] = &[
+        "if",
+        "for",
+        "while",
+        "switch",
+        "catch",
+        "return",
+        "throw",
+        "new",
+        "synchronized",
+    ];
     let before_brace = header.split('{').next()?.trim();
     if before_brace.contains('=') {
         return None;
@@ -272,9 +285,19 @@ public class LedgerService {
 }
 "#;
         let syms = JavaExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "PaymentGateway" && s.kind == SymbolKind::Interface));
-        assert!(syms.iter().any(|s| s.name == "LedgerService" && s.kind == SymbolKind::Class));
-        assert!(syms.iter().any(|s| s.name == "LedgerService.transferFunds" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "LedgerService.auditLog" && s.kind == SymbolKind::Method && !s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "PaymentGateway" && s.kind == SymbolKind::Interface)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "LedgerService" && s.kind == SymbolKind::Class)
+        );
+        assert!(syms.iter().any(|s| s.name == "LedgerService.transferFunds"
+            && s.kind == SymbolKind::Method
+            && s.is_public));
+        assert!(syms.iter().any(|s| s.name == "LedgerService.auditLog"
+            && s.kind == SymbolKind::Method
+            && !s.is_public));
     }
 }

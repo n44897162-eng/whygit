@@ -451,10 +451,14 @@ impl McpServer {
         let mut issues = Vec::new();
         for rec in records.iter().filter(|r| r.status == IntentStatus::Active) {
             for anchor in &rec.anchors {
-                let res = self.engine.registry().verify_anchor(&self.repo_root, anchor);
+                let res = self
+                    .engine
+                    .registry()
+                    .verify_anchor(&self.repo_root, anchor);
                 if !matches!(
                     res.health,
-                    whygit_anchor::AnchorHealth::Valid | whygit_anchor::AnchorHealth::UnsupportedLanguage
+                    whygit_anchor::AnchorHealth::Valid
+                        | whygit_anchor::AnchorHealth::UnsupportedLanguage
                 ) {
                     issues.push(json!({
                         "intent_id": rec.id,
@@ -465,7 +469,9 @@ impl McpServer {
                 }
             }
         }
-        Ok(json!({ "checked_active_intents": records.iter().filter(|r| r.status == IntentStatus::Active).count(), "issues": issues }))
+        Ok(
+            json!({ "checked_active_intents": records.iter().filter(|r| r.status == IntentStatus::Active).count(), "issues": issues }),
+        )
     }
 
     fn tool_lint(&self, store: &IntentStore) -> Result<Value, String> {
@@ -524,20 +530,24 @@ mod tests {
                 r#"{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"why_lookup","arguments":{"file":"src/auth.rs","symbol":"verify_token"}}}"#,
             )
             .unwrap();
-        assert!(lookup["result"]["content"][0]["text"]
-            .as_str()
-            .unwrap()
-            .contains("INT-0001"));
+        assert!(
+            lookup["result"]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("INT-0001")
+        );
 
         let check_ok = server
             .handle_raw_line(
                 r#"{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"why_check_diff","arguments":{}}}"#,
             )
             .unwrap();
-        assert!(check_ok["result"]["content"][0]["text"]
-            .as_str()
-            .unwrap()
-            .contains("\"findings\": []"));
+        assert!(
+            check_ok["result"]["content"][0]["text"]
+                .as_str()
+                .unwrap()
+                .contains("\"findings\": []")
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }

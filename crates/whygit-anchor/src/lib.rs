@@ -65,7 +65,7 @@ impl Symbol {
     }
 
     /// Extract the 1-based inclusive source lines covered by this symbol.
-    pub fn slice_source<'a>(&self, source: &'a str) -> String {
+    pub fn slice_source(&self, source: &str) -> String {
         slice_lines(source, self.start_line, self.end_line)
     }
 
@@ -396,7 +396,13 @@ mod tests {
         let s_renamed = &ext.extract(renamed)[0];
         let s_edited = &ext.extract(edited)[0];
 
-        assert_eq!(s_orig.body_fingerprint(orig), s_renamed.body_fingerprint(renamed));
-        assert_ne!(s_orig.body_fingerprint(orig), s_edited.body_fingerprint(edited));
+        assert_eq!(
+            s_orig.body_fingerprint(orig),
+            s_renamed.body_fingerprint(renamed)
+        );
+        assert_ne!(
+            s_orig.body_fingerprint(orig),
+            s_edited.body_fingerprint(edited)
+        );
     }
 }

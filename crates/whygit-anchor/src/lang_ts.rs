@@ -179,7 +179,12 @@ fn collect_raw(lines: &[&str], start: usize, end: usize) -> String {
 }
 
 fn normalize_sig(raw: &str) -> String {
-    let cut = raw.split('{').next().unwrap_or(raw).trim_end_matches(';').trim();
+    let cut = raw
+        .split('{')
+        .next()
+        .unwrap_or(raw)
+        .trim_end_matches(';')
+        .trim();
     cut.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
@@ -230,42 +235,77 @@ fn parse_top_level_ts(header: &str) -> Option<(SymbolKind, String, bool)> {
     let mut rest = header.trim_start();
     let mut is_pub = false;
 
-    if let Some(r) = rest.strip_prefix("export").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("export")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         is_pub = true;
         rest = r.trim_start();
     }
-    if let Some(r) = rest.strip_prefix("default").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("default")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         rest = r.trim_start();
     }
-    if let Some(r) = rest.strip_prefix("declare").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("declare")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         rest = r.trim_start();
     }
-    if let Some(r) = rest.strip_prefix("abstract").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("abstract")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         rest = r.trim_start();
     }
-    if let Some(r) = rest.strip_prefix("async").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("async")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         rest = r.trim_start();
     }
 
-    if let Some(r) = rest.strip_prefix("function").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("function")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Function, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("class").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("class")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Class, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("interface").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("interface")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Interface, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("type").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("type")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::TypeAlias, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("const enum").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("const enum")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Enum, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("enum").filter(|r| r.starts_with(char::is_whitespace)) {
+    if let Some(r) = rest
+        .strip_prefix("enum")
+        .filter(|r| r.starts_with(char::is_whitespace))
+    {
         return first_ident(r).map(|n| (SymbolKind::Enum, n, is_pub));
     }
-    if let Some(r) = rest.strip_prefix("const").filter(|r| r.starts_with(char::is_whitespace))
+    if let Some(r) = rest
+        .strip_prefix("const")
+        .filter(|r| r.starts_with(char::is_whitespace))
         && header.contains("=>")
     {
         return first_ident(r).map(|n| (SymbolKind::Function, n, is_pub));
@@ -282,21 +322,42 @@ fn parse_class_method(header: &str) -> Option<(String, bool)> {
     let mut is_pub = true;
 
     loop {
-        if let Some(r) = rest.strip_prefix("public").filter(|r| r.starts_with(char::is_whitespace)) {
+        if let Some(r) = rest
+            .strip_prefix("public")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("private").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("private")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             is_pub = false;
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("protected").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("protected")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             is_pub = false;
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("static").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("static")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("async").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("async")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("readonly").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("readonly")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
-        } else if let Some(r) = rest.strip_prefix("override").filter(|r| r.starts_with(char::is_whitespace)) {
+        } else if let Some(r) = rest
+            .strip_prefix("override")
+            .filter(|r| r.starts_with(char::is_whitespace))
+        {
             rest = r.trim_start();
         } else {
             break;
@@ -371,9 +432,18 @@ export enum Status {
 }
 "#;
         let syms = TsExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "Session" && s.kind == SymbolKind::Interface));
-        assert!(syms.iter().any(|s| s.name == "Role" && s.kind == SymbolKind::TypeAlias));
-        assert!(syms.iter().any(|s| s.name == "Status" && s.kind == SymbolKind::Enum));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Session" && s.kind == SymbolKind::Interface)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Role" && s.kind == SymbolKind::TypeAlias)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Status" && s.kind == SymbolKind::Enum)
+        );
     }
 
     #[test]
@@ -393,9 +463,18 @@ export class AuthService {
 }
 "#;
         let syms = TsExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "AuthService" && s.kind == SymbolKind::Class && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "AuthService.verify" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "AuthService.sign" && s.kind == SymbolKind::Method && !s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "AuthService" && s.kind == SymbolKind::Class && s.is_public)
+        );
+        assert!(syms.iter().any(|s| s.name == "AuthService.verify"
+            && s.kind == SymbolKind::Method
+            && s.is_public));
+        assert!(
+            syms.iter().any(|s| s.name == "AuthService.sign"
+                && s.kind == SymbolKind::Method
+                && !s.is_public)
+        );
     }
 
     #[test]

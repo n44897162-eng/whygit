@@ -283,9 +283,17 @@ class UserRepo:
         return None
 "#;
         let syms = PyExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "UserRepo" && s.kind == SymbolKind::Class && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "UserRepo.get" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "UserRepo._internal" && s.kind == SymbolKind::Method && !s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "UserRepo" && s.kind == SymbolKind::Class && s.is_public)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "UserRepo.get" && s.kind == SymbolKind::Method && s.is_public)
+        );
+        assert!(syms.iter().any(|s| s.name == "UserRepo._internal"
+            && s.kind == SymbolKind::Method
+            && !s.is_public));
     }
 
     #[test]
@@ -315,7 +323,10 @@ class Factory:
         return Factory()
 "#;
         let syms = PyExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "Factory.build" && s.kind == SymbolKind::Method));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Factory.build" && s.kind == SymbolKind::Method)
+        );
     }
 
     #[test]

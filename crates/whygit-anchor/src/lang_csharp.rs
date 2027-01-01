@@ -164,7 +164,6 @@ fn normalize_sig(raw: &str) -> String {
         .next()
         .unwrap_or(raw)
         .trim_end_matches(';')
-        .trim()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -236,7 +235,8 @@ fn parse_cs_type(header: &str) -> Option<(SymbolKind, String, bool)> {
 
 fn parse_cs_method(header: &str) -> Option<(String, bool)> {
     const KEYWORDS: &[&str] = &[
-        "if", "for", "foreach", "while", "switch", "catch", "return", "throw", "new", "using", "lock",
+        "if", "for", "foreach", "while", "switch", "catch", "return", "throw", "new", "using",
+        "lock",
     ];
     let before_brace = header.split('{').next()?.trim();
     if before_brace.contains("=>") && !before_brace.contains('(') {
@@ -281,10 +281,23 @@ public class CheckoutService {
 }
 "#;
         let syms = CSharpExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "IOrderRepository" && s.kind == SymbolKind::Interface));
-        assert!(syms.iter().any(|s| s.name == "CheckoutService" && s.kind == SymbolKind::Class));
-        assert!(syms.iter().any(|s| s.name == "CheckoutService.ProcessOrderAsync" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "CheckoutService.RecordAudit" && s.kind == SymbolKind::Method && !s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "IOrderRepository" && s.kind == SymbolKind::Interface)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "CheckoutService" && s.kind == SymbolKind::Class)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "CheckoutService.ProcessOrderAsync"
+                    && s.kind == SymbolKind::Method
+                    && s.is_public)
+        );
+        assert!(syms.iter().any(|s| s.name == "CheckoutService.RecordAudit"
+            && s.kind == SymbolKind::Method
+            && !s.is_public));
     }
 
     #[test]
@@ -300,7 +313,13 @@ public class OrderService
 }
 "#;
         let syms = CSharpExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "OrderService" && s.kind == SymbolKind::Class));
-        assert!(syms.iter().any(|s| s.name == "OrderService.PlaceOrderAsync" && s.kind == SymbolKind::Method));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "OrderService" && s.kind == SymbolKind::Class)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "OrderService.PlaceOrderAsync" && s.kind == SymbolKind::Method)
+        );
     }
 }

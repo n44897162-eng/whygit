@@ -183,7 +183,6 @@ fn normalize_sig(raw: &str) -> String {
         .next()
         .unwrap_or(raw)
         .trim_end_matches(';')
-        .trim()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -302,9 +301,22 @@ int copy_safe(char* dst, const char* src, size_t n) {
 }
 "#;
         let syms = CppExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "LedgerBuffer" && s.kind == SymbolKind::Class));
-        assert!(syms.iter().any(|s| s.name == "LedgerBuffer::append_entry" && s.kind == SymbolKind::Method));
-        assert!(syms.iter().any(|s| s.name == "helper_clamp" && s.kind == SymbolKind::Function && !s.is_public));
-        assert!(syms.iter().any(|s| s.name == "copy_safe" && s.kind == SymbolKind::Function && s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "LedgerBuffer" && s.kind == SymbolKind::Class)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "LedgerBuffer::append_entry" && s.kind == SymbolKind::Method)
+        );
+        assert!(
+            syms.iter().any(|s| s.name == "helper_clamp"
+                && s.kind == SymbolKind::Function
+                && !s.is_public)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "copy_safe" && s.kind == SymbolKind::Function && s.is_public)
+        );
     }
 }

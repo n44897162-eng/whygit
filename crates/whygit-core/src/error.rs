@@ -23,7 +23,7 @@ pub enum CoreError {
     TomlDeserialize {
         path: PathBuf,
         #[source]
-        source: toml::de::Error,
+        source: Box<toml::de::Error>,
     },
 
     #[error("TOML serialize error: {0}")]
