@@ -217,8 +217,8 @@ pub struct DriftEngine {
 
 impl DriftEngine {
     pub fn new(registry: AnchorRegistry) -> Self {
-        let semantic = CommandSemanticEvaluator::from_env()
-            .map(|e| Box::new(e) as Box<dyn SemanticEvaluator>);
+        let semantic =
+            CommandSemanticEvaluator::from_env().map(|e| Box::new(e) as Box<dyn SemanticEvaluator>);
         Self {
             registry,
             semantic,
@@ -308,8 +308,10 @@ impl DriftEngine {
                     }
                     AnchorHealth::Valid => {
                         if self.check_body_drift
-                            && let (Some(expected_body_fp), Some(sym)) =
-                                (anchor.body_fingerprint.as_deref(), res.matched_symbol.as_ref())
+                            && let (Some(expected_body_fp), Some(sym)) = (
+                                anchor.body_fingerprint.as_deref(),
+                                res.matched_symbol.as_ref(),
+                            )
                             && let Ok(content) = fs::read_to_string(repo_root.join(&anchor.file))
                         {
                             let actual_body_fp = sym.body_fingerprint(&content);
@@ -389,7 +391,8 @@ impl DriftEngine {
                     for anchor in &rec.anchors {
                         let abs = repo_root.join(&anchor.file);
                         if let Ok(content) = fs::read_to_string(&abs) {
-                            let target_text = self.resolve_scoped_text(repo_root, anchor, *scope, &content);
+                            let target_text =
+                                self.resolve_scoped_text(repo_root, anchor, *scope, &content);
                             if re.is_match(&target_text) {
                                 findings.push(DriftFinding {
                                     intent_id: rec.id.clone(),
@@ -426,7 +429,8 @@ impl DriftEngine {
                     for anchor in &rec.anchors {
                         let abs = repo_root.join(&anchor.file);
                         if let Ok(content) = fs::read_to_string(&abs) {
-                            let target_text = self.resolve_scoped_text(repo_root, anchor, *scope, &content);
+                            let target_text =
+                                self.resolve_scoped_text(repo_root, anchor, *scope, &content);
                             if !re.is_match(&target_text) {
                                 findings.push(DriftFinding {
                                     intent_id: rec.id.clone(),
@@ -560,7 +564,10 @@ mod tests {
 
     #[test]
     fn symbol_scope_ignores_sibling_test_unwrap() {
-        let nanos = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
         let dir = std::env::temp_dir().join(format!("whygit-scope-{nanos}"));
         fs::create_dir_all(dir.join("src")).unwrap();
         fs::write(
@@ -609,7 +616,10 @@ fn test_helper() {
 
         let engine = DriftEngine::new(AnchorRegistry::default());
         let ok_rep = engine.check(&dir, std::slice::from_ref(&rec), None);
-        assert!(!ok_rep.has_errors(), "symbol scope should ignore sibling test_helper unwrap");
+        assert!(
+            !ok_rep.has_errors(),
+            "symbol scope should ignore sibling test_helper unwrap"
+        );
 
         fs::write(
             dir.join("src/pay.rs"),
@@ -624,7 +634,10 @@ fn test_helper() {
         )
         .unwrap();
         let fail_rep = engine.check(&dir, std::slice::from_ref(&rec), None);
-        assert!(fail_rep.has_errors(), "symbol scope must catch unwrap inside settle");
+        assert!(
+            fail_rep.has_errors(),
+            "symbol scope must catch unwrap inside settle"
+        );
 
         let _ = fs::remove_dir_all(&dir);
     }

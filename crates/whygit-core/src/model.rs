@@ -1,5 +1,5 @@
-use serde::{Deserialize, Serialize};
 use crate::error::{CoreError, Result};
+use serde::{Deserialize, Serialize};
 
 /// Schema version for `.intent/config.toml` and record formats.
 pub const SCHEMA_VERSION: &str = "1";

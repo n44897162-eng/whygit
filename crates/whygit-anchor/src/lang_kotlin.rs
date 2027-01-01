@@ -164,7 +164,6 @@ fn normalize_sig(raw: &str) -> String {
     raw.split('{')
         .next()
         .unwrap_or(raw)
-        .trim()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -242,7 +241,8 @@ fn parse_kt_fun(header: &str) -> Option<(String, bool)> {
     let before_brace = header.split('{').next().unwrap_or(header);
     let tokens: Vec<&str> = before_brace.split_whitespace().collect();
     let fun_idx = tokens.iter().position(|&t| t == "fun")?;
-    let is_pub = !tokens[..fun_idx].contains(&"private") && !tokens[..fun_idx].contains(&"protected");
+    let is_pub =
+        !tokens[..fun_idx].contains(&"private") && !tokens[..fun_idx].contains(&"protected");
     let mut target = *tokens.get(fun_idx + 1)?;
     if target.starts_with('<') {
         target = *tokens.get(fun_idx + 2)?;
@@ -278,10 +278,24 @@ fun topLevelCheck(raw: String?): Boolean {
 }
 "#;
         let syms = KotlinExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "SyncClient" && s.kind == SymbolKind::Interface));
-        assert!(syms.iter().any(|s| s.name == "SyncService" && s.kind == SymbolKind::Class));
-        assert!(syms.iter().any(|s| s.name == "SyncService.syncAccount" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "SyncService.formatKey" && s.kind == SymbolKind::Method && !s.is_public));
-        assert!(syms.iter().any(|s| s.name == "topLevelCheck" && s.kind == SymbolKind::Function && s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "SyncClient" && s.kind == SymbolKind::Interface)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "SyncService" && s.kind == SymbolKind::Class)
+        );
+        assert!(syms.iter().any(|s| s.name == "SyncService.syncAccount"
+            && s.kind == SymbolKind::Method
+            && s.is_public));
+        assert!(syms.iter().any(|s| s.name == "SyncService.formatKey"
+            && s.kind == SymbolKind::Method
+            && !s.is_public));
+        assert!(
+            syms.iter().any(|s| s.name == "topLevelCheck"
+                && s.kind == SymbolKind::Function
+                && s.is_public)
+        );
     }
 }

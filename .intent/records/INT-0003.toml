@@ -1,0 +1,47 @@
+id = "INT-0003"
+title = "Strip multi-line and raw Rust string literals before brace tracking"
+status = "active"
+created_at = "2027-01-01T05:54:45Z"
+updated_at = "2027-01-01T05:54:45Z"
+author = "n44897162-eng"
+tags = [
+    "anchor",
+    "rust",
+    "scanner",
+]
+why = 'Rust raw string literals (r#"..."#, br#"..."#, cr#"..."#) and multi-line strings frequently contain unbalanced braces or embedded code fixtures. Failing to track string state across lines corrupts brace depth and extracts phantom symbols.'
+context = "Enforced in the pure-Rust anchor scanner (whygit-anchor) across all Rust repositories without tree-sitter."
+supersedes = []
+commits = ["0ec695302ff1c8d4b17cb79b8bed0ba9c074131d"]
+
+[[decisions]]
+chosen = "Explicit multi-line ScanState machine (Normal/BlockComment/RegularString/RawString)"
+rejected = "Single-line regex or per-line quote stripping"
+rationale = "Single-line scanning cannot track multi-line raw/regular strings or nested block comments, causing false brace imbalances on embedded templates and test fixtures."
+
+[[anchors]]
+file = "crates/whygit-anchor/src/lang_rust.rs"
+symbol = "strip_comments_and_strings"
+kind = "function"
+fingerprint = "fnv1a64:c8b07fe668a079a6"
+body_fingerprint = "fnv1a64:1cf8f1a3d3e24727"
+
+[[invariants]]
+id = "INV-01"
+description = "strip_comments_and_strings must maintain RawString state across lines"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "RawString"
+scope = "symbol"
+
+[[invariants]]
+id = "INV-02"
+description = "strip_comments_and_strings must maintain RegularString state across lines"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "RegularString"
+scope = "symbol"

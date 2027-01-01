@@ -6,9 +6,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use whygit_anchor::AnchorRegistry;
 use whygit_check::{DriftEngine, SemanticEvaluator, SemanticVerdict};
-use whygit_core::{
-    IntentRecord, IntentStatus, Invariant, InvariantRule, Severity, SymbolAnchor,
-};
+use whygit_core::{IntentRecord, IntentStatus, Invariant, InvariantRule, Severity, SymbolAnchor};
 
 struct PythonScriptEvaluator {
     script: PathBuf,
@@ -97,7 +95,11 @@ fn eval_mock_script_passes_clean_code_and_catches_semantic_violation() {
     let engine = DriftEngine::new(AnchorRegistry::default())
         .with_semantic(Box::new(PythonScriptEvaluator { script }));
 
-    fs::write(dir.join("src/service.rs"), "pub fn run_job() -> bool { true }\n").unwrap();
+    fs::write(
+        dir.join("src/service.rs"),
+        "pub fn run_job() -> bool { true }\n",
+    )
+    .unwrap();
     let pass_report = engine.check(&dir, std::slice::from_ref(&rec), None);
     assert!(
         !pass_report.has_errors(),

@@ -142,7 +142,6 @@ fn normalize_sig(raw: &str) -> String {
     raw.split('{')
         .next()
         .unwrap_or(raw)
-        .trim()
         .split_whitespace()
         .collect::<Vec<_>>()
         .join(" ")
@@ -285,10 +284,24 @@ func helperCheck(x int) bool {
 }
 "#;
         let syms = GoExtractor.extract(src);
-        assert!(syms.iter().any(|s| s.name == "MaxRetries" && s.kind == SymbolKind::Const && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "Store" && s.kind == SymbolKind::Interface && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "Ledger" && s.kind == SymbolKind::Struct && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "Ledger.RecordEntry" && s.kind == SymbolKind::Method && s.is_public));
-        assert!(syms.iter().any(|s| s.name == "helperCheck" && s.kind == SymbolKind::Function && !s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "MaxRetries" && s.kind == SymbolKind::Const && s.is_public)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Store" && s.kind == SymbolKind::Interface && s.is_public)
+        );
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "Ledger" && s.kind == SymbolKind::Struct && s.is_public)
+        );
+        assert!(syms.iter().any(|s| s.name == "Ledger.RecordEntry"
+            && s.kind == SymbolKind::Method
+            && s.is_public));
+        assert!(
+            syms.iter()
+                .any(|s| s.name == "helperCheck" && s.kind == SymbolKind::Function && !s.is_public)
+        );
     }
 }

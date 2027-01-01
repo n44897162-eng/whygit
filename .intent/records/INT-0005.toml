@@ -1,0 +1,47 @@
+id = "INT-0005"
+title = "Ignore JSON-RPC 2.0 notifications without an id in MCP server"
+status = "active"
+created_at = "2027-01-01T05:54:45Z"
+updated_at = "2027-01-01T05:54:45Z"
+author = "n44897162-eng"
+tags = [
+    "mcp",
+    "protocol",
+    "json-rpc",
+]
+why = "MCP clients send JSON-RPC 2.0 notifications (such as notifications/initialized) without an id field; returning a response frame for a notification violates the JSON-RPC 2.0 and MCP stdio transport specification."
+context = "Ensures interoperability with strict MCP stdio hosts (Claude Desktop, Cursor, Antigravity)."
+supersedes = []
+commits = ["0ec695302ff1c8d4b17cb79b8bed0ba9c074131d"]
+
+[[decisions]]
+chosen = "Return Option<Value> and short-circuit on req.id?"
+rejected = "Always emit a response frame with id: null"
+rationale = "JSON-RPC 2.0 mandates that servers must not reply to notifications; emitting id: null frames desynchronizes compliant MCP stdio hosts."
+
+[[anchors]]
+file = "crates/whygit-mcp/src/lib.rs"
+symbol = "McpServer::handle_raw_line"
+kind = "method"
+fingerprint = "fnv1a64:3d80cf0066a3bb94"
+body_fingerprint = "fnv1a64:4481f4f2367f897e"
+
+[[invariants]]
+id = "INV-01"
+description = "handle_raw_line must short-circuit with None when req.id is absent"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = 'let id = req\.id\?;'
+scope = "symbol"
+
+[[invariants]]
+id = "INV-02"
+description = "Invalid JSON lines must return JSON-RPC Parse error code -32700"
+severity = "error"
+
+[invariants.rule]
+type = "required_pattern"
+pattern = "-32700"
+scope = "symbol"
